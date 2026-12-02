@@ -9,6 +9,7 @@ interface SidebarProps {
   algorithm: AlgorithmType;
   setAlgorithm: (algo: AlgorithmType) => void;
   nodes: Node<GraphNodeData>[];
+  edges?: Edge<GraphEdgeData>[];
   setNodes: React.Dispatch<React.SetStateAction<Node<GraphNodeData>[]>>;
   setEdges: React.Dispatch<React.SetStateAction<Edge<GraphEdgeData>[]>>;
   sourceId: string;
@@ -24,6 +25,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   algorithm,
   setAlgorithm,
   nodes,
+  edges = [],
   setNodes,
   setEdges,
   sourceId,
@@ -69,6 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <section>
         <GraphTools
           nodes={nodes}
+          edges={edges}
           setNodes={setNodes}
           setEdges={setEdges}
           sourceId={sourceId}

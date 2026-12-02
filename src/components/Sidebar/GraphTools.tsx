@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import type { Node, Edge } from '@xyflow/react';
 import type { GraphNodeData, GraphEdgeData } from '../../types/graph';
 import { PRESET_GRAPHS } from '../../data/presetGraphs';
-import { Plus, Trash2, ArrowRight, ArrowLeftRight } from 'lucide-react';
+import { serializeGraphToJson, parseGraphFromJson } from '../../utils/graphPersistence';
+import { Plus, Trash2, ArrowRight, ArrowLeftRight, Download, Upload } from 'lucide-react';
 import { Button } from '../UI/Button';
 import { SelectField } from '../UI/SelectField';
 
 interface GraphToolsProps {
   nodes: Node<GraphNodeData>[];
+  edges?: Edge<GraphEdgeData>[];
   setNodes: React.Dispatch<React.SetStateAction<Node<GraphNodeData>[]>>;
   setEdges: React.Dispatch<React.SetStateAction<Edge<GraphEdgeData>[]>>;
   sourceId: string;
@@ -21,6 +23,7 @@ interface GraphToolsProps {
 
 export const GraphTools: React.FC<GraphToolsProps> = ({
   nodes,
+  edges = [],
   setNodes,
   setEdges,
   sourceId,
@@ -31,6 +34,8 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
   setIsDirected = () => {},
   onResetVisualization,
 }) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importError, setImportError] = useState<string | null>(null);
   const handleLoadPreset = (presetId: string) => {
     const preset = PRESET_GRAPHS.find((p) => p.id === presetId);
     if (!preset) return;
@@ -84,7 +89,53 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
       setEdges([]);
       setSourceId('');
       setTargetId('');
+      setImportError(null);
       onResetVisualization();
+    }
+  };
+
+  const handleExportJson = () => {
+    const json = serializeGraphToJson({
+      version: 1,
+      nodes,
+      edges,
+      sourceId,
+      targetId,
+      isDirected,
+    });
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pathscope-graph.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportError(null);
+
+    try {
+      const text = await file.text();
+      const result = parseGraphFromJson(text);
+      if (!result.ok) {
+        setImportError(result.error);
+        return;
+      }
+      setNodes(result.data.nodes);
+      setEdges(result.data.edges);
+      setSourceId(result.data.sourceId);
+      setTargetId(result.data.targetId);
+      setIsDirected(result.data.isDirected);
+      onResetVisualization();
+    } catch {
+      setImportError('Failed to read the selected JSON file.');
+    } finally {
+      e.target.value = '';
     }
   };
 
@@ -191,6 +242,53 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
         >
           Add vertex
         </Button>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            leftIcon={<Download className="w-3.5 h-3.5" />}
+            onClick={handleExportJson}
+            disabled={nodes.length === 0}
+            className="w-full justify-center"
+          >
+            Export JSON
+          </Button>
+
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            leftIcon={<Upload className="w-3.5 h-3.5" />}
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full justify-center"
+          >
+            Import JSON
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportFile}
+            aria-label="Import graph JSON file"
+            className="hidden"
+          />
+        </div>
+
+        {importError && (
+          <p
+            role="alert"
+            className="text-xs font-medium px-2.5 py-1.5 rounded border"
+            style={{
+              backgroundColor: 'var(--danger-subtle, #FEF2F2)',
+              borderColor: 'var(--danger, #DC2626)',
+              color: 'var(--danger, #DC2626)',
+            }}
+          >
+            {importError}
+          </p>
+        )}
 
         <Button
           type="button"

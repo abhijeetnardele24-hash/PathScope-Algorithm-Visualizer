@@ -391,6 +391,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
               algorithm={algorithm}
               setAlgorithm={setAlgorithm}
               nodes={nodes}
+              edges={edges}
               setNodes={setNodes}
               setEdges={setEdges}
               sourceId={sourceId}
