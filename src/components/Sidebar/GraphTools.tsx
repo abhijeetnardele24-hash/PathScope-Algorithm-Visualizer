@@ -39,6 +39,7 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
     setEdges(preset.edges);
     setSourceId(preset.sourceId);
     setTargetId(preset.targetId);
+    setIsDirected(preset.isDirected);
     onResetVisualization();
   };
 

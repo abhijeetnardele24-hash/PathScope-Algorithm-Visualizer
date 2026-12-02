@@ -99,7 +99,7 @@ describe('Focused Browser Smoke Tests (Phase 1)', () => {
    * 4. BFS Visualization Pipeline (C++ WASM Engine)
    * ------------------------------------------------------------- */
   it('executes Breadth-First Search visualization via C++ WASM and returns valid step sequence', async () => {
-    const preset = PRESET_GRAPHS[0];
+    const preset = PRESET_GRAPHS.find((p) => p.id === 'bfs-vs-dijkstra-tradeoff')!;
     const snapshots = await executeAlgorithmWasm(
       'bfs',
       preset.nodes,
@@ -119,7 +119,7 @@ describe('Focused Browser Smoke Tests (Phase 1)', () => {
    * 5. Dijkstra’s Algorithm Visualization Pipeline (C++ WASM Engine)
    * ------------------------------------------------------------- */
   it('executes Dijkstra’s Algorithm visualization via C++ WASM and returns valid step sequence', async () => {
-    const preset = PRESET_GRAPHS[0];
+    const preset = PRESET_GRAPHS.find((p) => p.id === 'bfs-vs-dijkstra-tradeoff')!;
     const snapshots = await executeAlgorithmWasm(
       'dijkstra',
       preset.nodes,
