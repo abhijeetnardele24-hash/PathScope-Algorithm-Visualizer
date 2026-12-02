@@ -2,6 +2,7 @@
 #include "../include/bfs.hpp"
 #include "../include/dfs.hpp"
 #include "../include/dijkstra.hpp"
+#include "../include/floyd_warshall.hpp"
 
 #include <iostream>
 #include <cassert>
@@ -482,6 +483,147 @@ void test_dijkstra_self_loop() {
 }
 
 // ==========================================
+// Floyd-Warshall Tests
+// ==========================================
+
+void test_fw_all_pairs_and_path() {
+    std::cout << "[TEST] Floyd-Warshall: All-pairs matrix and path reconstruction...\n";
+    Graph g;
+    g.nodes = {{"A", "A"}, {"B", "B"}, {"C", "C"}, {"D", "D"}};
+    g.edges = {
+        {"e1", "A", "B", 3.0},
+        {"e2", "B", "C", 2.0},
+        {"e3", "C", "D", 1.0},
+        {"e4", "A", "D", 10.0}
+    };
+    g.isDirected = true;
+
+    auto snaps = execute_floyd_warshall(g, "A", "D");
+    assert(!snaps.empty());
+    const auto& last = snaps.back();
+    assert(last.status == "found");
+    assert(last.dataStructureType == "matrix");
+    assert(std::abs(last.totalCost - 6.0) < 1e-6);
+    assert(last.hopCount == 3);
+    assert(last.pathNodes == (std::vector<std::string>{"A", "B", "C", "D"}));
+    assert(last.distanceMatrix.size() == 4);
+    // dist[A][C] = 5.0
+    assert(std::abs(last.distanceMatrix[0][2] - 5.0) < 1e-6);
+    std::cout << "  -> PASSED: All-pairs distances and path verified.\n";
+}
+
+void test_fw_negative_edges() {
+    std::cout << "[TEST] Floyd-Warshall: Negative edge weights (no cycle)...\n";
+    Graph g;
+    g.nodes = {{"A", "A"}, {"B", "B"}, {"C", "C"}};
+    g.edges = {
+        {"e1", "A", "B", 4.0},
+        {"e2", "B", "C", -2.0},
+        {"e3", "A", "C", 5.0}
+    };
+    g.isDirected = true;
+
+    auto snaps = execute_floyd_warshall(g, "A", "C");
+    const auto& last = snaps.back();
+    assert(last.status == "found");
+    assert(!last.negativeCycleDetected);
+    assert(std::abs(last.totalCost - 2.0) < 1e-6);
+    assert(last.pathNodes == (std::vector<std::string>{"A", "B", "C"}));
+    std::cout << "  -> PASSED: Negative edge weight handled accurately (cost 2.0).\n";
+}
+
+void test_fw_negative_cycle_detection() {
+    std::cout << "[TEST] Floyd-Warshall: Negative-weight cycle detection...\n";
+    Graph g;
+    g.nodes = {{"A", "A"}, {"B", "B"}, {"C", "C"}};
+    g.edges = {
+        {"e1", "A", "B", 1.0},
+        {"e2", "B", "C", -3.0},
+        {"e3", "C", "A", 1.0}
+    };
+    g.isDirected = true;
+
+    auto snaps = execute_floyd_warshall(g, "A", "C");
+    const auto& last = snaps.back();
+    assert(last.status == "negative-cycle");
+    assert(last.operation == "negative-cycle");
+    assert(last.negativeCycleDetected);
+    std::cout << "  -> PASSED: Negative cycle detected and reported.\n";
+}
+
+void test_fw_disconnected() {
+    std::cout << "[TEST] Floyd-Warshall: Disconnected graph...\n";
+    Graph g;
+    g.nodes = {{"A", "A"}, {"B", "B"}, {"C", "C"}};
+    g.edges = {{"e1", "A", "B", 2.0}};
+    g.isDirected = true;
+
+    auto snaps = execute_floyd_warshall(g, "A", "C");
+    const auto& last = snaps.back();
+    assert(last.status == "unreachable");
+    assert(last.pathNodes.empty());
+    assert(std::isinf(last.distanceMatrix[0][2]));
+    std::cout << "  -> PASSED: Unreachable pair reported cleanly.\n";
+}
+
+void test_fw_positive_cycle() {
+    std::cout << "[TEST] Floyd-Warshall: Positive cyclic graph...\n";
+    Graph g;
+    g.nodes = {{"A", "A"}, {"B", "B"}, {"C", "C"}};
+    g.edges = {
+        {"e1", "A", "B", 2.0},
+        {"e2", "B", "C", 3.0},
+        {"e3", "C", "A", 1.0}
+    };
+    g.isDirected = true;
+
+    auto snaps = execute_floyd_warshall(g, "A", "C");
+    assert(snaps.back().status == "found");
+    assert(std::abs(snaps.back().totalCost - 5.0) < 1e-6);
+    std::cout << "  -> PASSED: Positive cycle handled without false negative-cycle.\n";
+}
+
+void test_fw_source_equals_destination() {
+    std::cout << "[TEST] Floyd-Warshall: Source equals destination...\n";
+    Graph g;
+    g.nodes = {{"A", "A"}, {"B", "B"}};
+    g.edges = {{"e1", "A", "B", 4.0}};
+    g.isDirected = false;
+
+    auto snaps = execute_floyd_warshall(g, "A", "A");
+    assert(snaps.back().status == "found");
+    assert(snaps.back().totalCost == 0.0);
+    assert(snaps.back().hopCount == 0);
+    assert(snaps.back().pathNodes == (std::vector<std::string>{"A"}));
+    std::cout << "  -> PASSED: Source == destination handled trivially.\n";
+}
+
+void test_fw_deterministic_and_invalid() {
+    std::cout << "[TEST] Floyd-Warshall: Deterministic order and invalid input...\n";
+    Graph empty;
+    assert(execute_floyd_warshall(empty, "A", "B")[0].status == "invalid");
+
+    Graph selfLoop;
+    selfLoop.nodes = {{"A", "A"}};
+    selfLoop.edges = {{"e1", "A", "A", -1.0}};
+    assert(execute_floyd_warshall(selfLoop, "A", "A")[0].status == "invalid");
+
+    Graph g;
+    g.nodes = {{"C", "C"}, {"A", "A"}, {"B", "B"}};
+    g.edges = {{"e1", "A", "B", 1.0}, {"e2", "B", "C", 2.0}};
+    g.isDirected = true;
+    auto s1 = execute_floyd_warshall(g, "A", "C");
+    auto s2 = execute_floyd_warshall(g, "A", "C");
+    assert(s1.size() == s2.size());
+    for (size_t i = 0; i < s1.size(); ++i) {
+        assert(s1[i].stepNumber == s2[i].stepNumber);
+        assert(s1[i].operation == s2[i].operation);
+        assert(s1[i].floydK == s2[i].floydK);
+    }
+    std::cout << "  -> PASSED: Deterministic execution and invalid input checks verified.\n";
+}
+
+// ==========================================
 // DFS Tests
 // ==========================================
 
@@ -686,8 +828,17 @@ int main() {
     test_dijkstra_duplicate_parallel_edges();
     test_dijkstra_self_loop();
 
+    // Floyd-Warshall Tests
+    test_fw_all_pairs_and_path();
+    test_fw_negative_edges();
+    test_fw_negative_cycle_detection();
+    test_fw_disconnected();
+    test_fw_positive_cycle();
+    test_fw_source_equals_destination();
+    test_fw_deterministic_and_invalid();
+
     std::cout << "========================================\n";
-    std::cout << "  ALL C++ ALGORITHM TESTS PASSED! (33/33)\n";
+    std::cout << "  ALL C++ ALGORITHM TESTS PASSED! (40/40)\n";
     std::cout << "========================================\n";
     return 0;
 }

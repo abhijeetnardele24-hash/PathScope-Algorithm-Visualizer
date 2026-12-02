@@ -98,5 +98,37 @@ export const ALGORITHMS_METADATA: Record<AlgorithmType, AlgorithmMetadata> = {
       { line: 13, text: 'return "Target Unreachable"', indent: 1 },
     ],
   },
+  'floyd-warshall': {
+    id: 'floyd-warshall',
+    name: 'Floyd–Warshall All-Pairs Shortest Path',
+    shortDescription:
+      'Dynamic programming algorithm that computes shortest paths between all pairs of vertices simultaneously by testing every intermediate vertex k. Supports negative edge weights and detects negative cycles.',
+    category: 'All-Pairs Shortest Path (Dynamic Programming)',
+    guarantee:
+      'Guarantees optimal all-pairs shortest paths when no negative-weight cycle exists.',
+    warning:
+      'Time complexity is O(V³). Negative edge weights are supported, and negative-weight cycles are detected via negative diagonal entries (dist[v][v] < 0).',
+    timeComplexity: {
+      worst: 'O(V³)',
+      average: 'O(V³)',
+      best: 'O(V³)',
+    },
+    spaceComplexity: 'O(V²) distance & next-hop matrices',
+    dataStructureName: 'V × V Distance & Next-Hop Matrix',
+    pseudocode: [
+      { line: 1, text: 'function FloydWarshall(graph):', indent: 0 },
+      { line: 2, text: 'init dist[u][v] = weight(u,v), dist[v][v] = 0, else ∞', indent: 1 },
+      { line: 3, text: 'for k in vertices:', indent: 1 },
+      { line: 4, text: 'for i in vertices:', indent: 2 },
+      { line: 5, text: 'for j in vertices:', indent: 3 },
+      { line: 6, text: 'candidate = dist[i][k] + dist[k][j]', indent: 4 },
+      { line: 7, text: 'if candidate < dist[i][j]:', indent: 4 },
+      { line: 8, text: 'dist[i][j] = candidate; next[i][j] = next[i][k]', indent: 5 },
+      { line: 9, text: 'for v in vertices:', indent: 1 },
+      { line: 10, text: 'if dist[v][v] < 0: return "Negative Cycle Detected"', indent: 2 },
+      { line: 11, text: 'return dist, reconstructPath(source, target)', indent: 1 },
+      { line: 12, text: 'if dist[source][target] == ∞: return "Target Unreachable"', indent: 1 },
+    ],
+  },
 };
 

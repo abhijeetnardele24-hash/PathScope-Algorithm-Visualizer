@@ -32,6 +32,7 @@ const compileCmd = `${emccCmd} -std=c++17 -O3 -I "${path.join(rootDir, 'cpp', 'i
   `"${path.join(rootDir, 'cpp', 'src', 'bfs.cpp')}" ` +
   `"${path.join(rootDir, 'cpp', 'src', 'dfs.cpp')}" ` +
   `"${path.join(rootDir, 'cpp', 'src', 'dijkstra.cpp')}" ` +
+  `"${path.join(rootDir, 'cpp', 'src', 'floyd_warshall.cpp')}" ` +
   `"${path.join(rootDir, 'cpp', 'src', 'bindings.cpp')}" ` +
   `--bind -s MODULARIZE=1 -s EXPORT_ES6=1 -s ALLOW_MEMORY_GROWTH=1 -s ENVIRONMENT=web,webview ` +
   `-o "${path.join(outDir, 'algorithm_wasm.js')}"`;
@@ -44,6 +45,7 @@ const dtsContent = `export interface PathScopeWasmModule {
   run_bfs_wasm: (inputJson: string) => string;
   run_dfs_wasm: (inputJson: string) => string;
   run_dijkstra_wasm: (inputJson: string) => string;
+  run_floyd_warshall_wasm: (inputJson: string) => string;
 }
 
 declare function loadModule(moduleOptions?: Record<string, unknown>): Promise<PathScopeWasmModule>;

@@ -1,6 +1,7 @@
 #include "bfs.hpp"
 #include "dfs.hpp"
 #include "dijkstra.hpp"
+#include "floyd_warshall.hpp"
 #include "graph.hpp"
 #include "algorithm_types.hpp"
 
@@ -404,7 +405,53 @@ static std::string serializeSnapshotsToJson(const std::vector<StepSnapshot>& sna
         // status, totalCost, hopCount
         ss << "\"status\":\"" << escapeJson(s.status) << "\",";
         ss << "\"totalCost\":" << s.totalCost << ",";
-        ss << "\"hopCount\":" << s.hopCount;
+        ss << "\"hopCount\":" << s.hopCount << ",";
+
+        // Floyd-Warshall matrix fields
+        ss << "\"matrixNodeIds\":[";
+        for (size_t j = 0; j < s.matrixNodeIds.size(); ++j) {
+            if (j > 0) ss << ",";
+            ss << "\"" << escapeJson(s.matrixNodeIds[j]) << "\"";
+        }
+        ss << "],";
+
+        ss << "\"distanceMatrix\":[";
+        for (size_t r = 0; r < s.distanceMatrix.size(); ++r) {
+            if (r > 0) ss << ",";
+            ss << "[";
+            for (size_t c = 0; c < s.distanceMatrix[r].size(); ++c) {
+                if (c > 0) ss << ",";
+                double val = s.distanceMatrix[r][c];
+                if (std::isinf(val) || val >= 1e18) {
+                    ss << "null";
+                } else {
+                    ss << val;
+                }
+            }
+            ss << "]";
+        }
+        ss << "],";
+
+        ss << "\"nextMatrix\":[";
+        for (size_t r = 0; r < s.nextMatrix.size(); ++r) {
+            if (r > 0) ss << ",";
+            ss << "[";
+            for (size_t c = 0; c < s.nextMatrix[r].size(); ++c) {
+                if (c > 0) ss << ",";
+                if (s.nextMatrix[r][c].empty()) {
+                    ss << "null";
+                } else {
+                    ss << "\"" << escapeJson(s.nextMatrix[r][c]) << "\"";
+                }
+            }
+            ss << "]";
+        }
+        ss << "],";
+
+        ss << "\"floydK\":" << (s.floydK.empty() ? "null" : ("\"" + escapeJson(s.floydK) + "\"")) << ",";
+        ss << "\"floydI\":" << (s.floydI.empty() ? "null" : ("\"" + escapeJson(s.floydI) + "\"")) << ",";
+        ss << "\"floydJ\":" << (s.floydJ.empty() ? "null" : ("\"" + escapeJson(s.floydJ) + "\"")) << ",";
+        ss << "\"negativeCycleDetected\":" << (s.negativeCycleDetected ? "true" : "false");
         ss << "}";
     }
 
@@ -430,6 +477,12 @@ std::string run_dijkstra_wasm(const std::string& inputJson) {
     return serializeSnapshotsToJson(snapshots);
 }
 
+std::string run_floyd_warshall_wasm(const std::string& inputJson) {
+    GraphPayload p = parseGraphJson(inputJson);
+    auto snapshots = execute_floyd_warshall(p.graph, p.sourceId, p.targetId);
+    return serializeSnapshotsToJson(snapshots);
+}
+
 } // namespace pathscope
 
 #ifdef __EMSCRIPTEN__
@@ -437,5 +490,6 @@ EMSCRIPTEN_BINDINGS(pathscope_module) {
     emscripten::function("run_bfs_wasm", &pathscope::run_bfs_wasm);
     emscripten::function("run_dfs_wasm", &pathscope::run_dfs_wasm);
     emscripten::function("run_dijkstra_wasm", &pathscope::run_dijkstra_wasm);
+    emscripten::function("run_floyd_warshall_wasm", &pathscope::run_floyd_warshall_wasm);
 }
 #endif

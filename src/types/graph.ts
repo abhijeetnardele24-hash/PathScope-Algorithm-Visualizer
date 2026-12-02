@@ -1,4 +1,4 @@
-export type AlgorithmType = 'bfs' | 'dfs' | 'dijkstra';
+export type AlgorithmType = 'bfs' | 'dfs' | 'dijkstra' | 'floyd-warshall';
 
 export type SnapshotOperation =
   | 'initialize'
@@ -13,6 +13,10 @@ export type SnapshotOperation =
   | 'skip-edge'
   | 'settle-vertex'
   | 'skip-stale-entry'
+  | 'select-k'
+  | 'inspect-cell'
+  | 'matrix-update'
+  | 'negative-cycle'
   | 'reconstruct-path'
   | 'complete'
   | 'unreachable'
@@ -37,7 +41,7 @@ export interface GraphEdgeData {
   [key: string]: unknown;
 }
 
-export type DataStructureType = 'queue' | 'stack' | 'priorityQueue';
+export type DataStructureType = 'queue' | 'stack' | 'priorityQueue' | 'matrix';
 
 export interface QueueItem {
   id: string;
@@ -88,9 +92,16 @@ export interface StepSnapshot {
   queueOrHeapBefore?: DataStructureItem[];
   queueOrHeapAfter?: DataStructureItem[];
   bfsLevel?: number | null;
-  status: 'ready' | 'running' | 'found' | 'unreachable' | 'invalid';
+  status: 'ready' | 'running' | 'found' | 'unreachable' | 'invalid' | 'negative-cycle';
   totalCost?: number;
   hopCount?: number;
+  matrixNodeIds?: string[];
+  distanceMatrix?: (number | null)[][];
+  nextMatrix?: (string | null)[][];
+  floydK?: string | null;
+  floydI?: string | null;
+  floydJ?: string | null;
+  negativeCycleDetected?: boolean;
 }
 
 export interface AdjacencyEdge {

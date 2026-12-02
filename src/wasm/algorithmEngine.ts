@@ -6,6 +6,7 @@ interface PathScopeWasmModule {
   run_bfs_wasm: (inputJson: string) => string;
   run_dfs_wasm: (inputJson: string) => string;
   run_dijkstra_wasm: (inputJson: string) => string;
+  run_floyd_warshall_wasm: (inputJson: string) => string;
 }
 
 let wasmModulePromise: Promise<PathScopeWasmModule> | null = null;
@@ -116,7 +117,12 @@ export async function executeAlgorithmWasm(
     return [];
   }
 
-  if (algorithm !== 'bfs' && algorithm !== 'dfs' && algorithm !== 'dijkstra') {
+  if (
+    algorithm !== 'bfs' &&
+    algorithm !== 'dfs' &&
+    algorithm !== 'dijkstra' &&
+    algorithm !== 'floyd-warshall'
+  ) {
     throw new Error(
       `Algorithm '${algorithm}' is not supported.`
     );
@@ -133,6 +139,8 @@ export async function executeAlgorithmWasm(
     rawJsonResult = module.run_dfs_wasm(payloadJson);
   } else if (algorithm === 'dijkstra') {
     rawJsonResult = module.run_dijkstra_wasm(payloadJson);
+  } else if (algorithm === 'floyd-warshall') {
+    rawJsonResult = module.run_floyd_warshall_wasm(payloadJson);
   }
 
   try {

@@ -57,9 +57,18 @@ struct StepSnapshot {
     std::vector<std::string> settledNodes;
     std::optional<int> bfsLevel;
 
-    std::string status; // "ready", "running", "found", "unreachable", "invalid"
+    std::string status; // "ready", "running", "found", "unreachable", "invalid", "negative-cycle"
     double totalCost = 0.0;
     int hopCount = 0;
+
+    // Floyd-Warshall all-pairs matrix state
+    std::vector<std::string> matrixNodeIds;
+    std::vector<std::vector<double>> distanceMatrix;
+    std::vector<std::vector<std::string>> nextMatrix;
+    std::string floydK;
+    std::string floydI;
+    std::string floydJ;
+    bool negativeCycleDetected = false;
 };
 
 } // namespace pathscope

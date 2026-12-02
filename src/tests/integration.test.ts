@@ -5,11 +5,13 @@ import { getWasmModule, executeAlgorithmWasm } from '../wasm/algorithmEngine';
 import { ALGORITHMS_METADATA } from '../data/algorithmsInfo';
 
 describe('C++ WebAssembly Integration Tests', () => {
-  it('should initialize WebAssembly module successfully', async () => {
+  it('should initialize WebAssembly module successfully with all four algorithm exports', async () => {
     const wasmMod = await getWasmModule();
     expect(wasmMod).toBeDefined();
     expect(typeof wasmMod.run_bfs_wasm).toBe('function');
+    expect(typeof wasmMod.run_dfs_wasm).toBe('function');
     expect(typeof wasmMod.run_dijkstra_wasm).toBe('function');
+    expect(typeof wasmMod.run_floyd_warshall_wasm).toBe('function');
   });
 
   it('should pass graph input to C++ correctly and return valid StepSnapshot contract', async () => {

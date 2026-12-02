@@ -12,6 +12,7 @@ add_executable(algorithm_tests
     src/bfs.cpp
     src/dfs.cpp
     src/dijkstra.cpp
+    src/floyd_warshall.cpp
 )
 
 # If compiling with Emscripten, build the WebAssembly target
@@ -20,6 +21,7 @@ if (EMSCRIPTEN)
         src/bfs.cpp
         src/dfs.cpp
         src/dijkstra.cpp
+        src/floyd_warshall.cpp
         src/bindings.cpp
     )
     set_target_properties(algorithm_wasm PROPERTIES
