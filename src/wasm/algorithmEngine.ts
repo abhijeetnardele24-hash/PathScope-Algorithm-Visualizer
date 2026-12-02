@@ -4,6 +4,7 @@ import type { AlgorithmType, GraphNodeData, GraphEdgeData, StepSnapshot } from '
 // Interface for Emscripten Module
 interface PathScopeWasmModule {
   run_bfs_wasm: (inputJson: string) => string;
+  run_dfs_wasm: (inputJson: string) => string;
   run_dijkstra_wasm: (inputJson: string) => string;
 }
 
@@ -115,9 +116,9 @@ export async function executeAlgorithmWasm(
     return [];
   }
 
-  if (algorithm !== 'bfs' && algorithm !== 'dijkstra') {
+  if (algorithm !== 'bfs' && algorithm !== 'dfs' && algorithm !== 'dijkstra') {
     throw new Error(
-      `Algorithm '${algorithm}' is not supported. Only 'bfs' and 'dijkstra' are implemented in C++.`
+      `Algorithm '${algorithm}' is not supported.`
     );
   }
 
@@ -128,6 +129,8 @@ export async function executeAlgorithmWasm(
   let rawJsonResult = '[]';
   if (algorithm === 'bfs') {
     rawJsonResult = module.run_bfs_wasm(payloadJson);
+  } else if (algorithm === 'dfs') {
+    rawJsonResult = module.run_dfs_wasm(payloadJson);
   } else if (algorithm === 'dijkstra') {
     rawJsonResult = module.run_dijkstra_wasm(payloadJson);
   }

@@ -1,4 +1,5 @@
 #include "bfs.hpp"
+#include "dfs.hpp"
 #include "dijkstra.hpp"
 #include "graph.hpp"
 #include "algorithm_types.hpp"
@@ -417,6 +418,12 @@ std::string run_bfs_wasm(const std::string& inputJson) {
     return serializeSnapshotsToJson(snapshots);
 }
 
+std::string run_dfs_wasm(const std::string& inputJson) {
+    GraphPayload p = parseGraphJson(inputJson);
+    auto snapshots = execute_dfs(p.graph, p.sourceId, p.targetId);
+    return serializeSnapshotsToJson(snapshots);
+}
+
 std::string run_dijkstra_wasm(const std::string& inputJson) {
     GraphPayload p = parseGraphJson(inputJson);
     auto snapshots = execute_dijkstra(p.graph, p.sourceId, p.targetId);
@@ -428,6 +435,7 @@ std::string run_dijkstra_wasm(const std::string& inputJson) {
 #ifdef __EMSCRIPTEN__
 EMSCRIPTEN_BINDINGS(pathscope_module) {
     emscripten::function("run_bfs_wasm", &pathscope::run_bfs_wasm);
+    emscripten::function("run_dfs_wasm", &pathscope::run_dfs_wasm);
     emscripten::function("run_dijkstra_wasm", &pathscope::run_dijkstra_wasm);
 }
 #endif

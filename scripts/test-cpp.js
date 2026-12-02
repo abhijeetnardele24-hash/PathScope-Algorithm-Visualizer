@@ -14,6 +14,7 @@ const outExe = path.join(rootDir, process.platform === 'win32' ? 'cpp_tests.exe'
 try {
   const compileCmd = `g++ -std=c++17 -O2 -I "${path.join(rootDir, 'cpp', 'include')}" ` +
     `"${path.join(rootDir, 'cpp', 'src', 'bfs.cpp')}" ` +
+    `"${path.join(rootDir, 'cpp', 'src', 'dfs.cpp')}" ` +
     `"${path.join(rootDir, 'cpp', 'src', 'dijkstra.cpp')}" ` +
     `"${path.join(rootDir, 'cpp', 'tests', 'algorithm_tests.cpp')}" ` +
     `-o "${outExe}"`;

@@ -1,9 +1,12 @@
-export type AlgorithmType = 'bfs' | 'dijkstra';
+export type AlgorithmType = 'bfs' | 'dfs' | 'dijkstra';
 
 export type SnapshotOperation =
   | 'initialize'
   | 'enqueue'
   | 'dequeue'
+  | 'push'
+  | 'pop'
+  | 'backtrack'
   | 'extract-min'
   | 'inspect-edge'
   | 'relax-edge'
@@ -34,7 +37,7 @@ export interface GraphEdgeData {
   [key: string]: unknown;
 }
 
-export type DataStructureType = 'queue' | 'priorityQueue';
+export type DataStructureType = 'queue' | 'stack' | 'priorityQueue';
 
 export interface QueueItem {
   id: string;

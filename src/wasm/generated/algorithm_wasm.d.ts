@@ -1,5 +1,6 @@
 export interface PathScopeWasmModule {
   run_bfs_wasm: (inputJson: string) => string;
+  run_dfs_wasm: (inputJson: string) => string;
   run_dijkstra_wasm: (inputJson: string) => string;
 }
 
