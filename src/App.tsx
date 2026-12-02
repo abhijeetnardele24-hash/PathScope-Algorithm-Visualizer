@@ -38,6 +38,7 @@ export const App: React.FC = () => {
   const [edges, setEdges] = useState<Edge<GraphEdgeData>[]>(initialPreset.edges);
   const [sourceId, setSourceId] = useState<string>(initialPreset.sourceId);
   const [targetId, setTargetId] = useState<string>(initialPreset.targetId);
+  const [isDirected, setIsDirected] = useState<boolean>(false);
 
   // Algorithm selection
   const [algorithm, setAlgorithm] = useState<AlgorithmType>('dijkstra');
@@ -117,6 +118,8 @@ export const App: React.FC = () => {
                     setSourceId={setSourceId}
                     targetId={targetId}
                     setTargetId={setTargetId}
+                    isDirected={isDirected}
+                    setIsDirected={setIsDirected}
                     algorithm={algorithm}
                     setAlgorithm={setAlgorithm}
                     selectedNodeId={selectedNodeId}

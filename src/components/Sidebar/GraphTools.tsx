@@ -2,7 +2,7 @@ import React from 'react';
 import type { Node, Edge } from '@xyflow/react';
 import type { GraphNodeData, GraphEdgeData } from '../../types/graph';
 import { PRESET_GRAPHS } from '../../data/presetGraphs';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, ArrowLeftRight } from 'lucide-react';
 import { Button } from '../UI/Button';
 import { SelectField } from '../UI/SelectField';
 
@@ -14,6 +14,8 @@ interface GraphToolsProps {
   targetId: string;
   setSourceId: (id: string) => void;
   setTargetId: (id: string) => void;
+  isDirected?: boolean;
+  setIsDirected?: (directed: boolean) => void;
   onResetVisualization: () => void;
 }
 
@@ -25,6 +27,8 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
   targetId,
   setSourceId,
   setTargetId,
+  isDirected = false,
+  setIsDirected = () => {},
   onResetVisualization,
 }) => {
   const handleLoadPreset = (presetId: string) => {
@@ -100,6 +104,64 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
         <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
           {nodes.length} vertices
         </span>
+      </div>
+
+      {/* Directed / Undirected Graph Mode Toggle */}
+      <div className="space-y-1.5">
+        <span
+          className="block text-xs font-medium"
+          style={{ color: 'var(--text-secondary)' }}
+        >
+          Graph Directionality
+        </span>
+        <div
+          role="group"
+          aria-label="Graph directionality"
+          className="grid grid-cols-2 gap-1.5 p-1 rounded-md border"
+          style={{
+            backgroundColor: 'var(--background-secondary)',
+            borderColor: 'var(--border)',
+          }}
+        >
+          <button
+            type="button"
+            aria-pressed={!isDirected}
+            onClick={() => {
+              if (isDirected) {
+                setIsDirected(false);
+                onResetVisualization();
+              }
+            }}
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            style={{
+              backgroundColor: !isDirected ? 'var(--surface)' : 'transparent',
+              color: !isDirected ? 'var(--text-primary)' : 'var(--text-muted)',
+              boxShadow: !isDirected ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+            }}
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+            Undirected
+          </button>
+          <button
+            type="button"
+            aria-pressed={isDirected}
+            onClick={() => {
+              if (!isDirected) {
+                setIsDirected(true);
+                onResetVisualization();
+              }
+            }}
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            style={{
+              backgroundColor: isDirected ? 'var(--surface)' : 'transparent',
+              color: isDirected ? 'var(--text-primary)' : 'var(--text-muted)',
+              boxShadow: isDirected ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+            }}
+          >
+            <ArrowRight className="w-3.5 h-3.5" />
+            Directed
+          </button>
+        </div>
       </div>
 
       {/* Preset selector */}

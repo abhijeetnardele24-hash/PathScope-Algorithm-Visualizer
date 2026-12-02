@@ -15,6 +15,8 @@ interface SidebarProps {
   targetId: string;
   setSourceId: (id: string) => void;
   setTargetId: (id: string) => void;
+  isDirected: boolean;
+  setIsDirected: (directed: boolean) => void;
   onResetVisualization: () => void;
 }
 
@@ -28,6 +30,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   targetId,
   setSourceId,
   setTargetId,
+  isDirected,
+  setIsDirected,
   onResetVisualization,
 }) => {
   return (
@@ -71,6 +75,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           targetId={targetId}
           setSourceId={setSourceId}
           setTargetId={setTargetId}
+          isDirected={isDirected}
+          setIsDirected={setIsDirected}
           onResetVisualization={onResetVisualization}
         />
       </section>

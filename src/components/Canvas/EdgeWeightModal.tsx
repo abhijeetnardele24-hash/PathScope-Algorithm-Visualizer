@@ -3,10 +3,13 @@ import { X, Check } from 'lucide-react';
 import { Button } from '../UI/Button';
 import { IconButton } from '../UI/IconButton';
 
+import type { AlgorithmType } from '../../types/graph';
+
 interface EdgeWeightModalProps {
   isOpen: boolean;
   edgeId: string | null;
   initialWeight: number;
+  algorithm?: AlgorithmType;
   onSave: (edgeId: string, newWeight: number) => void;
   onClose: () => void;
 }
@@ -15,6 +18,7 @@ export const EdgeWeightModal: React.FC<EdgeWeightModalProps> = ({
   isOpen,
   edgeId,
   initialWeight,
+  algorithm = 'dijkstra',
   onSave,
   onClose,
 }) => {
@@ -90,13 +94,13 @@ export const EdgeWeightModal: React.FC<EdgeWeightModalProps> = ({
     if (!edgeId) return;
 
     const parsed = Number(weight);
-    if (isNaN(parsed)) {
-      setError('Weight must be a valid number.');
+    if (isNaN(parsed) || !isFinite(parsed)) {
+      setError('Weight must be a valid finite number.');
       inputRef.current?.focus();
       return;
     }
-    if (parsed < 0) {
-      setError("Dijkstra requires non-negative edge weights (w ≥ 0).");
+    if (algorithm === 'dijkstra' && parsed < 0) {
+      setError("Dijkstra's algorithm requires non-negative edge weights (w ≥ 0).");
       inputRef.current?.focus();
       return;
     }
@@ -150,13 +154,15 @@ export const EdgeWeightModal: React.FC<EdgeWeightModalProps> = ({
               className="block text-xs font-medium mb-1.5"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Weight value (non-negative w ≥ 0)
+              {algorithm === 'floyd-warshall'
+                ? 'Weight value (positive, zero, or negative)'
+                : 'Weight value (non-negative w ≥ 0)'}
             </label>
             <input
               id="edge-weight-input"
               ref={inputRef}
               type="number"
-              min="0"
+              min={algorithm === 'dijkstra' ? '0' : undefined}
               step="any"
               value={weight}
               onChange={(e) => {
@@ -186,7 +192,11 @@ export const EdgeWeightModal: React.FC<EdgeWeightModalProps> = ({
               className="mt-2 text-xs leading-relaxed"
               style={{ color: 'var(--text-muted)' }}
             >
-              Dijkstra minimizes cumulative edge weights. BFS treats each edge as 1 hop regardless of numeric weight.
+              {algorithm === 'floyd-warshall'
+                ? 'Floyd–Warshall supports negative edge weights and detects negative-weight cycles.'
+                : algorithm === 'dijkstra'
+                ? 'Dijkstra minimizes cumulative edge weights and requires w ≥ 0.'
+                : 'BFS and DFS explore unweighted topology (1 hop per edge) regardless of numeric weight.'}
             </p>
           </div>
 

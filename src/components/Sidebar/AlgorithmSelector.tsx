@@ -16,13 +16,25 @@ export const AlgorithmSelector: React.FC<AlgorithmSelectorProps> = ({
       value: 'bfs' as const,
       label: 'Breadth-First Search',
       badge: 'O(V + E)',
-      description: 'Finds minimum-hop shortest path on unweighted graphs.',
+      description: 'FIFO queue traversal; minimum-hop shortest path.',
+    },
+    {
+      value: 'dfs' as const,
+      label: 'Depth-First Search',
+      badge: 'O(V + E)',
+      description: 'Explicit LIFO stack traversal with backtracking.',
     },
     {
       value: 'dijkstra' as const,
       label: "Dijkstra's Algorithm",
       badge: 'O((V+E) log V)',
-      description: 'Finds minimum-weight path with non-negative edge costs.',
+      description: 'Min-heap shortest path for non-negative weights (w ≥ 0).',
+    },
+    {
+      value: 'floyd-warshall' as const,
+      label: 'Floyd–Warshall',
+      badge: 'O(V³)',
+      description: 'All-pairs DP matrix; supports negative weights & cycle detection.',
     },
   ];
 

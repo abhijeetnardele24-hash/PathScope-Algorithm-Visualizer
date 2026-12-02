@@ -29,6 +29,8 @@ export interface VisualizerPageProps {
   setSourceId: (id: string) => void;
   targetId: string;
   setTargetId: (id: string) => void;
+  isDirected?: boolean;
+  setIsDirected?: (directed: boolean) => void;
   algorithm: AlgorithmType;
   setAlgorithm: (algo: AlgorithmType) => void;
   selectedNodeId: string | null;
@@ -45,12 +47,17 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
   setSourceId,
   targetId,
   setTargetId,
+  isDirected: isDirectedProp,
+  setIsDirected: setIsDirectedProp,
   algorithm,
   setAlgorithm,
   selectedNodeId,
   setSelectedNodeId,
 }) => {
   const [searchParams] = useSearchParams();
+  const [localIsDirected, setLocalIsDirected] = useState<boolean>(false);
+  const isDirected = isDirectedProp ?? localIsDirected;
+  const setIsDirected = setIsDirectedProp ?? setLocalIsDirected;
 
   // Desktop side panels state
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(true);
@@ -107,7 +114,12 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
   // Read URL params for algorithm initialization
   useEffect(() => {
     const algoParam = searchParams.get('algo') as AlgorithmType;
-    if (algoParam === 'bfs' || algoParam === 'dijkstra') {
+    if (
+      algoParam === 'bfs' ||
+      algoParam === 'dfs' ||
+      algoParam === 'dijkstra' ||
+      algoParam === 'floyd-warshall'
+    ) {
       setAlgorithm(algoParam);
     }
   }, [searchParams, setAlgorithm]);
@@ -145,7 +157,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
     edges,
     sourceId,
     targetId,
-    isDirected: false,
+    isDirected,
   });
 
   // Listen for custom edge weight modal events
@@ -385,6 +397,8 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
               targetId={targetId}
               setSourceId={setSourceId}
               setTargetId={setTargetId}
+              isDirected={isDirected}
+              setIsDirected={setIsDirected}
               onResetVisualization={restart}
             />
           </div>
@@ -451,7 +465,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
             setSourceId={setSourceId}
             setTargetId={setTargetId}
             currentSnapshot={currentSnapshot}
-            isDirected={false}
+            isDirected={isDirected}
             selectedNodeId={selectedNodeId}
             setSelectedNodeId={setSelectedNodeId}
             theme={theme}
@@ -532,6 +546,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
         isOpen={edgeModalState.isOpen}
         edgeId={edgeModalState.edgeId}
         initialWeight={edgeModalState.currentWeight}
+        algorithm={algorithm}
         onSave={handleSaveEdgeWeight}
         onClose={() => setEdgeModalState((prev) => ({ ...prev, isOpen: false }))}
       />

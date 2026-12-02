@@ -4,6 +4,7 @@ import {
   Controls,
   Background,
   BackgroundVariant,
+  MarkerType,
   applyNodeChanges,
   applyEdgeChanges,
   useReactFlow,
@@ -162,11 +163,27 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         }
       }
 
+      const markerColor =
+        state === 'path'
+          ? '#15803D'
+          : state === 'current'
+          ? '#D97706'
+          : '#78716C';
+
       return {
         ...edge,
         type: 'customEdge',
+        markerEnd: isDirected
+          ? {
+              type: MarkerType.ArrowClosed,
+              width: 18,
+              height: 18,
+              color: markerColor,
+            }
+          : undefined,
         data: {
           ...edge.data,
+          isDirected,
           weight: edge.data?.weight ?? 1,
           state,
         },
