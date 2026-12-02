@@ -20,6 +20,9 @@ Together, these four algorithms cover the core progression of DAA graph theory:
 
 ## Architecture & C++17 Source of Truth
 
+For the complete runtime, module, data-flow, build, and deployment design, see
+**[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
 All algorithmic decisions—traversal order, queue/stack/heap operations, edge relaxation, predecessor tracking, Floyd–Warshall matrix updates, negative-cycle detection, path reconstruction, and validation—execute natively in **C++17** compiled to **WebAssembly** via Emscripten. No algorithm logic is duplicated in TypeScript.
 
 ```text
@@ -123,7 +126,7 @@ npm run dev
 
 ## Build & Test Commands
 
-Verified suite counts: **40 native C++ tests**, **50 Vitest tests**, **14 Playwright E2E tests**, **0 lint errors/warnings**.
+Verified suite counts: **40 native C++ tests**, **54 Vitest tests**, **14 Playwright E2E tests**, **0 lint errors/warnings**.
 
 ```bash
 # 1. Run native C++17 unit tests

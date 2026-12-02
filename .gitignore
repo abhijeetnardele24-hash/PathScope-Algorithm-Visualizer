@@ -36,3 +36,12 @@ tmp/
 test-results/
 playwright-report/
 
+# Generated project archives
+*.zip
+
+# Local legacy milestone-report drafts (superseded by README and docs/ARCHITECTURE.md)
+PathScope_Report.pdf
+docs/superpowers/
+scripts/generate-pdf.js
+scripts/report-template.html
+
