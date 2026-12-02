@@ -52,9 +52,11 @@ export const StepExplanation: React.FC<StepExplanationProps> = ({
   const getStatusBadgeVariant = (): { status: 'idle' | 'running' | 'completed' | 'error'; label: string } => {
     switch (snapshot.status) {
       case 'found':
-        return { status: 'completed', label: 'OPTIMAL PATH FOUND' };
+        return { status: 'completed', label: 'PATH FOUND' };
       case 'unreachable':
         return { status: 'error', label: 'TARGET UNREACHABLE' };
+      case 'negative-cycle':
+        return { status: 'error', label: 'NEGATIVE CYCLE' };
       case 'invalid':
         return { status: 'error', label: 'INVALID GRAPH' };
       case 'running':
@@ -65,6 +67,8 @@ export const StepExplanation: React.FC<StepExplanationProps> = ({
   };
 
   const isBfs = snapshot.dataStructure.type === 'queue';
+  const isDfs = snapshot.dataStructure.type === 'stack';
+  const isMatrix = snapshot.dataStructure.type === 'matrix';
   const activeVertexLabel = cleanLabel(snapshot.activeVertex || snapshot.currentNode);
   const edgeSourceLabel = cleanLabel(snapshot.currentEdge?.source);
   const edgeTargetLabel = cleanLabel(snapshot.currentEdge?.target);
@@ -128,7 +132,81 @@ export const StepExplanation: React.FC<StepExplanationProps> = ({
           </span>
         </div>
 
-        {!isBfs ? (
+        {isMatrix ? (
+          // Floyd-Warshall Decision Arithmetic
+          <div className="space-y-1.5 text-xs font-mono">
+            <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+              <span>Indices (k, i, j):</span>
+              <span className="font-semibold text-[var(--text-primary)]">
+                ({cleanLabel(snapshot.floydK) || '—'}, {cleanLabel(snapshot.floydI) || '—'}, {cleanLabel(snapshot.floydJ) || '—'})
+              </span>
+            </div>
+            {(snapshot.operation === 'matrix-update' || snapshot.operation === 'inspect-cell') && (
+              <>
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                  <span>Candidate via k:</span>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {formatDist(candidate)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                  <span>Existing dist[i][j]:</span>
+                  <span className="font-semibold">
+                    {formatDist(prevDist)}
+                  </span>
+                </div>
+                <div
+                  className="pt-1 mt-1 border-t flex items-center justify-between text-xs font-semibold"
+                  style={{ borderColor: 'var(--border)' }}
+                >
+                  <span style={{ color: 'var(--text-secondary)' }}>Decision:</span>
+                  <span style={{ color: updated ? 'var(--state-path, #15803D)' : 'var(--text-muted)' }}>
+                    {updated ? `Update cell: ${formatDist(prevDist)} → ${formatDist(candidate)}` : `Keep ${formatDist(prevDist)}`}
+                  </span>
+                </div>
+              </>
+            )}
+            {snapshot.operation === 'negative-cycle' && (
+              <div className="text-[11px] font-semibold" style={{ color: 'var(--danger, #DC2626)' }}>
+                Negative diagonal entry detected (dist[v][v] &lt; 0). Shortest paths are undefined.
+              </div>
+            )}
+          </div>
+        ) : isDfs ? (
+          // DFS Decision Details
+          <div className="space-y-1 text-xs">
+            <div className="flex items-center justify-between text-[11px]">
+              <span style={{ color: 'var(--text-secondary)' }}>Recursion / Stack Depth:</span>
+              <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Depth {snapshot.bfsLevel ?? 0}
+              </span>
+            </div>
+            {snapshot.operation === 'push' || snapshot.operation === 'skip-edge' ? (
+              <>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span style={{ color: 'var(--text-secondary)' }}>Neighbor inspected:</span>
+                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                    Vertex {v}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span style={{ color: 'var(--text-secondary)' }}>Decision:</span>
+                  <span className="font-semibold" style={{ color: updated ? 'var(--primary-action)' : 'var(--text-muted)' }}>
+                    {updated ? 'Push onto LIFO stack' : 'Skip (already visited)'}
+                  </span>
+                </div>
+              </>
+            ) : snapshot.operation === 'backtrack' ? (
+              <div className="text-[11px] font-medium" style={{ color: 'var(--state-current, #D97706)' }}>
+                Dead end reached on Vertex {v}. Popping stack and backtracking to Vertex {u}.
+              </div>
+            ) : (
+              <div className="text-[11px] text-[var(--text-secondary)]">
+                Operation: {snapshot.operation}. Stack active.
+              </div>
+            )}
+          </div>
+        ) : !isBfs ? (
           // Dijkstra Decision Arithmetic
           <div className="space-y-1.5 text-xs font-mono">
             {snapshot.operation === 'relax-edge' || snapshot.operation === 'skip-edge' ? (

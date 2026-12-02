@@ -55,11 +55,31 @@ export const CanvasStepBanner: React.FC<CanvasStepBannerProps> = ({
     badgeBg = 'var(--primary-subtle)';
     badgeColor = 'var(--state-path, #15803D)';
     badgeBorder = 'var(--state-path, #15803D)';
-  } else if (operation === 'enqueue') {
-    badgeLabel = 'ENQUEUE';
+  } else if (operation === 'enqueue' || operation === 'push') {
+    badgeLabel = operation === 'push' ? 'PUSH TO STACK' : 'ENQUEUE';
     badgeBg = 'var(--primary-subtle)';
     badgeColor = 'var(--primary-action)';
     badgeBorder = 'var(--primary-action)';
+  } else if (operation === 'backtrack' || operation === 'pop') {
+    badgeLabel = operation === 'backtrack' ? 'BACKTRACK' : 'POP STACK';
+    badgeBg = 'var(--warning-subtle)';
+    badgeColor = 'var(--state-current, #D97706)';
+    badgeBorder = 'var(--state-current, #D97706)';
+  } else if (operation === 'select-k' || operation === 'inspect-cell') {
+    badgeLabel = operation === 'select-k' ? 'INTERMEDIATE K' : 'INSPECT CELL';
+    badgeBg = 'var(--surface-elevated)';
+    badgeColor = 'var(--text-primary)';
+    badgeBorder = 'var(--border-strong)';
+  } else if (operation === 'matrix-update') {
+    badgeLabel = 'UPDATE MATRIX';
+    badgeBg = 'var(--primary-subtle)';
+    badgeColor = 'var(--state-path, #15803D)';
+    badgeBorder = 'var(--state-path, #15803D)';
+  } else if (operation === 'negative-cycle' || snapshot.status === 'negative-cycle') {
+    badgeLabel = 'NEGATIVE CYCLE';
+    badgeBg = 'var(--danger-subtle)';
+    badgeColor = 'var(--danger)';
+    badgeBorder = 'var(--danger)';
   } else if (operation === 'skip-edge' || operation === 'skip-stale-entry') {
     badgeLabel = operation === 'skip-stale-entry' ? 'SKIP STALE HEAP ENTRY' : 'SKIP NEIGHBOR';
     badgeBg = 'var(--danger-subtle)';

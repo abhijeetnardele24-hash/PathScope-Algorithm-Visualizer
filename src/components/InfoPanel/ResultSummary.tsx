@@ -45,6 +45,27 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
     );
   }
 
+  if (snapshot.status === 'negative-cycle') {
+    return (
+      <div
+        className="p-4 rounded-md border text-xs space-y-2"
+        style={{
+          backgroundColor: 'var(--danger-subtle)',
+          borderColor: 'var(--danger)',
+          color: 'var(--danger)',
+        }}
+      >
+        <div className="flex items-center gap-2 font-bold">
+          <AlertTriangle className="w-4 h-4" />
+          <span>Negative-Weight Cycle Detected</span>
+        </div>
+        <p className="leading-relaxed">
+          {snapshot.explanation}
+        </p>
+      </div>
+    );
+  }
+
   if (snapshot.status === 'unreachable') {
     return (
       <div
@@ -91,7 +112,13 @@ export const ResultSummary: React.FC<ResultSummaryProps> = ({
             color: 'var(--text-secondary)',
           }}
         >
-          {algorithm === 'dijkstra' ? 'Minimum weight' : 'Minimum hops'}
+          {algorithm === 'dijkstra'
+            ? 'Minimum weight'
+            : algorithm === 'floyd-warshall'
+            ? 'All-pairs minimum'
+            : algorithm === 'dfs'
+            ? 'Depth-first path'
+            : 'Minimum hops'}
         </span>
       </div>
 
