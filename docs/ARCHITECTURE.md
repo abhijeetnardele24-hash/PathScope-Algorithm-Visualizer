@@ -2,6 +2,8 @@
 
 This document describes the production architecture of PathScope v1.0.0. The application intentionally exposes exactly four graph algorithms: Breadth-First Search, Depth-First Search, Dijkstra's shortest path, and Floyd–Warshall all-pairs shortest path.
 
+![PathScope architecture](assets/pathscope-architecture.svg)
+
 ## Architectural Principles
 
 - **C++17 is the algorithmic source of truth.** Traversal, relaxation, validation, path reconstruction, matrix updates, and snapshot generation are not reimplemented in TypeScript.
