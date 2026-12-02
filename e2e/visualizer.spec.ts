@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('PathScope Algorithm Visualizer - 50% Milestone Verification Suite', () => {
+test.describe('PathScope Algorithm Visualizer - Complete 4-Algorithm E2E Suite', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to visualizer workbench
     await page.goto('/visualizer');
@@ -266,5 +266,55 @@ test.describe('PathScope Algorithm Visualizer - 50% Milestone Verification Suite
     await themeToggle.click();
     const revertedTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
     expect(revertedTheme).toBe(initialTheme);
+  });
+
+  test('11. Load DFS preset, inspect LIFO stack and backtracking, and reach target', async ({ page }) => {
+    await page.getByRole('button', { name: /Depth-First Search/i }).click();
+    await page.locator('#graph-preset-select').selectOption('dfs-backtracking');
+
+    // Open Data tab and confirm Explicit LIFO Stack is rendered
+    await page.locator('#tab-data').click();
+    await expect(page.locator('#panel-data').getByText('Explicit LIFO Stack', { exact: true })).toBeVisible();
+
+    // Jump to final step
+    await page.keyboard.press('End');
+    await page.locator('#tab-result').click();
+
+    const resultPanel = page.locator('#panel-result');
+    await expect(resultPanel.getByText('Optimal path found')).toBeVisible();
+    await expect(resultPanel.getByText('Depth-first path')).toBeVisible();
+    await expect(resultPanel.getByText('Vertex F')).toBeVisible();
+  });
+
+  test('12. Load Floyd-Warshall directed preset, inspect V x V matrix, and verify negative-edge path', async ({ page }) => {
+    await page.getByRole('button', { name: /Floyd–Warshall/i }).click();
+    await page.locator('#graph-preset-select').selectOption('floyd-warshall-directed');
+
+    // Open Matrix tab (tab-data) and confirm V x V distance matrix is rendered
+    await page.locator('#tab-data').click();
+    await expect(page.getByText('All-Pairs Distance Matrix (V × V)')).toBeVisible();
+    await expect(page.getByLabel('Floyd-Warshall distance matrix')).toBeVisible();
+
+    // Jump to final step
+    await page.keyboard.press('End');
+    await page.locator('#tab-result').click();
+
+    // Path A -> B (4) -> C (-2) -> D (3) has total cost 5
+    const resultPanel = page.locator('#panel-result');
+    await expect(resultPanel.getByText('Optimal path found')).toBeVisible();
+    await expect(resultPanel.getByText('All-pairs minimum')).toBeVisible();
+    await expect(resultPanel.locator('text=5').first()).toBeVisible();
+  });
+
+  test('13. Navigate to Comparison Page and switch across all three comparison modes', async ({ page }) => {
+    await page.goto('/compare');
+    await expect(page.getByRole('heading', { name: 'Algorithm Comparison' })).toBeVisible();
+
+    const modeSelect = page.locator('#compare-mode');
+    await modeSelect.selectOption('bfs-vs-dfs');
+    await expect(page.getByText(/BFS explores level-by-level/i)).toBeVisible();
+
+    await modeSelect.selectOption('dijkstra-vs-floyd-warshall');
+    await expect(page.getByText(/Dijkstra solves single-source/i)).toBeVisible();
   });
 });

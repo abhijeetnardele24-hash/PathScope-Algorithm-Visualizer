@@ -8,7 +8,7 @@ on:
 
 jobs:
   test-and-build:
-    name: Verify C++, WASM, Tests, Lint, and Production Build
+    name: Verify C++, WASM, Unit Tests, Lint, Build, and E2E
     runs-on: ubuntu-latest
 
     steps:
@@ -38,5 +38,14 @@ jobs:
       - name: Lint codebase
         run: npm run lint
 
+      - name: TypeScript typecheck
+        run: npx tsc -b
+
       - name: Build WebAssembly and production bundle
         run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npx playwright test
