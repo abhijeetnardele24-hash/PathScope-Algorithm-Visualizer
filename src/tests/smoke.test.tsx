@@ -46,7 +46,7 @@ describe('Focused Browser Smoke Tests (Phase 1)', () => {
 
     expect(screen.getByText(/Understand shortest paths/i)).toBeDefined();
     expect(
-      screen.getByText(/Build a graph, run BFS or Dijkstra, and replay every step/i)
+      screen.getByText(/Build a directed or undirected graph, run BFS, DFS, Dijkstra, or Floyd–Warshall/i)
     ).toBeDefined();
 
     const openVisualizerCta = screen.getByRole('link', { name: /Open Visualizer/i });
@@ -337,9 +337,9 @@ describe('Focused Browser Smoke Tests (Phase 1)', () => {
 
     expect(screen.getByText('About PathScope')).toBeDefined();
     expect(screen.getByText('What PathScope does')).toBeDefined();
-    expect(screen.getByText('Why BFS and Dijkstra were selected')).toBeDefined();
+    expect(screen.getByText('Four foundational algorithms')).toBeDefined();
     expect(screen.getByText('C++ and WebAssembly architecture')).toBeDefined();
     expect(screen.getByText('Implemented capabilities')).toBeDefined();
-    expect(screen.getByText(/This release intentionally focuses on BFS and Dijkstra as the completed Phase 1 milestone./i)).toBeDefined();
+    expect(screen.getByText(/PathScope v1\.0\.0/i)).toBeDefined();
   });
 });

@@ -44,7 +44,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
           className="mt-5 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed tracking-[-0.01em]"
           style={{ color: 'var(--text-secondary)' }}
         >
-          Build a graph, run BFS or Dijkstra, and replay every step of the algorithm.
+          Build a directed or undirected graph, run BFS, DFS, Dijkstra, or Floyd–Warshall in C++17 WebAssembly, and replay every step.
         </p>
 
         {/* Primary and Secondary CTAs */}
@@ -163,7 +163,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
         </div>
       </section>
 
-      {/* Concise BFS vs Dijkstra Section */}
+      {/* Four Core Algorithms Section */}
       <section
         className="border-t py-14 px-6"
         style={{
@@ -177,10 +177,10 @@ export const HomePage: React.FC<HomePageProps> = () => {
               className="text-xl sm:text-2xl font-heading font-[700] tracking-[-0.02em] leading-snug"
               style={{ color: 'var(--text-primary)' }}
             >
-              Breadth-First Search vs Dijkstra’s Algorithm
+              Four Core Graph Algorithms
             </h2>
             <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
-              Two foundational shortest-path algorithms with distinct optimization objectives.
+              Executed natively in C++17 via WebAssembly with synchronized step-by-step snapshots.
             </p>
           </div>
 
@@ -210,17 +210,57 @@ export const HomePage: React.FC<HomePageProps> = () => {
               </div>
 
               <p className="mt-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Explores vertices level by level using a FIFO queue. Guarantees the path with the minimum number of edge hops. Does not consider numeric edge weights.
+                Explores vertices level by level using a FIFO queue. Guarantees the path with the minimum number of edge hops.
               </p>
 
               <div className="mt-4 pt-3 border-t text-xs space-y-2" style={{ borderColor: 'var(--border)' }}>
                 <div className="flex justify-between">
                   <span style={{ color: 'var(--text-muted)' }}>Data structure:</span>
-                  <span className="font-mono font-medium">std::queue&lt;std::string&gt;</span>
+                  <span className="font-mono font-medium">std::queue</span>
                 </div>
                 <div className="flex justify-between">
                   <span style={{ color: 'var(--text-muted)' }}>Optimization:</span>
                   <span className="font-medium text-[var(--primary-action)]">Minimum edge hops</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Depth-First Search Card */}
+            <div
+              className="p-6 rounded-xl border"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--border)' }}>
+                <h3 className="text-base font-heading font-[700] tracking-[-0.015em]" style={{ color: 'var(--text-primary)' }}>
+                  Depth-First Search
+                </h3>
+                <span
+                  className="font-mono text-xs px-2 py-0.5 rounded border font-medium"
+                  style={{
+                    backgroundColor: 'var(--background)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  O(V + E)
+                </span>
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Explores as deep as possible along each branch using an explicit LIFO stack, visualizing discovery order and backtracking.
+              </p>
+
+              <div className="mt-4 pt-3 border-t text-xs space-y-2" style={{ borderColor: 'var(--border)' }}>
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Data structure:</span>
+                  <span className="font-mono font-medium">Explicit LIFO stack</span>
+                </div>
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Focus:</span>
+                  <span className="font-medium text-[var(--primary-action)]">Traversal & backtracking</span>
                 </div>
               </div>
             </div>
@@ -250,7 +290,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
               </div>
 
               <p className="mt-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Greedily explores vertices in order of accumulated tentative distance using a min-heap priority queue. Guarantees the lowest total weight for graphs with non-negative edge costs.
+                Greedily settles vertices in order of lowest tentative distance using a min-heap priority queue for non-negative edge weights.
               </p>
 
               <div className="mt-4 pt-3 border-t text-xs space-y-2" style={{ borderColor: 'var(--border)' }}>
@@ -260,7 +300,47 @@ export const HomePage: React.FC<HomePageProps> = () => {
                 </div>
                 <div className="flex justify-between">
                   <span style={{ color: 'var(--text-muted)' }}>Optimization:</span>
-                  <span className="font-medium text-[var(--primary-action)]">Minimum cumulative weight</span>
+                  <span className="font-medium text-[var(--primary-action)]">Minimum weight (w ≥ 0)</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Floyd–Warshall Card */}
+            <div
+              className="p-6 rounded-xl border"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--border)' }}>
+                <h3 className="text-base font-heading font-[700] tracking-[-0.015em]" style={{ color: 'var(--text-primary)' }}>
+                  Floyd–Warshall
+                </h3>
+                <span
+                  className="font-mono text-xs px-2 py-0.5 rounded border font-medium"
+                  style={{
+                    backgroundColor: 'var(--background)',
+                    borderColor: 'var(--border)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  O(V³)
+                </span>
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Dynamic programming all-pairs shortest path algorithm. Supports negative edge weights and detects negative-weight cycles.
+              </p>
+
+              <div className="mt-4 pt-3 border-t text-xs space-y-2" style={{ borderColor: 'var(--border)' }}>
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Data structure:</span>
+                  <span className="font-mono font-medium">V × V Distance Matrix</span>
+                </div>
+                <div className="flex justify-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Optimization:</span>
+                  <span className="font-medium text-[var(--primary-action)]">All-pairs shortest paths</span>
                 </div>
               </div>
             </div>

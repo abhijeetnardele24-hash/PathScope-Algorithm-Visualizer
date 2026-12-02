@@ -41,7 +41,7 @@ export const AboutPage: React.FC<AboutPageProps> = () => {
             className="mt-2 text-base leading-relaxed tracking-[-0.01em]"
             style={{ color: 'var(--text-secondary)' }}
           >
-            An interactive educational laboratory designed for rigorous study of graph shortest path algorithms through deterministic, step-by-step state inspection. PathScope Phase 1 implements BFS and Dijkstra through a C++17 WebAssembly engine.
+            An interactive educational laboratory designed for rigorous study of graph traversal and shortest-path algorithms through deterministic, step-by-step state inspection. PathScope implements BFS, DFS, Dijkstra, and Floyd–Warshall in a C++17 WebAssembly engine.
           </p>
         </header>
 
@@ -60,10 +60,10 @@ export const AboutPage: React.FC<AboutPageProps> = () => {
         <section className="space-y-3">
           <h2 className="text-lg font-heading font-[700] tracking-[-0.015em] flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
             <GitCompare className="w-4 h-4 text-[var(--primary-action)]" />
-            <span>Why BFS and Dijkstra were selected</span>
+            <span>Four foundational algorithms</span>
           </h2>
           <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Breadth-First Search (BFS) and Dijkstra’s Algorithm represent the two canonical foundations of single-source shortest path theory:
+            PathScope focuses exclusively on four canonical algorithms covering unweighted traversal, greedy single-source shortest paths, and dynamic programming all-pairs shortest paths:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div
@@ -74,10 +74,25 @@ export const AboutPage: React.FC<AboutPageProps> = () => {
               }}
             >
               <div className="font-semibold text-sm mb-1 text-[var(--text-primary)]">
-                Breadth-First Search
+                Breadth-First Search (BFS)
               </div>
               <p className="leading-relaxed text-[var(--text-secondary)]">
-                Operates on unweighted graphs using a FIFO queue (<code className="font-mono">std::queue</code>). It minimizes the number of edge hops in linear time <code className="font-mono font-bold">O(V + E)</code>.
+                Level-order traversal using a FIFO queue (<code className="font-mono">std::queue</code>). Minimizes edge hops in <code className="font-mono font-bold">O(V + E)</code>.
+              </p>
+            </div>
+
+            <div
+              className="p-4 rounded-xl border text-xs"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="font-semibold text-sm mb-1 text-[var(--text-primary)]">
+                Depth-First Search (DFS)
+              </div>
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                Branch-first traversal using an explicit LIFO stack. Demonstrates discovery order and backtracking in <code className="font-mono font-bold">O(V + E)</code>.
               </p>
             </div>
 
@@ -92,7 +107,22 @@ export const AboutPage: React.FC<AboutPageProps> = () => {
                 Dijkstra’s Algorithm
               </div>
               <p className="leading-relaxed text-[var(--text-secondary)]">
-                Operates on non-negative weighted graphs using a min-heap (<code className="font-mono">std::priority_queue</code>). It minimizes the cumulative path weight in <code className="font-mono font-bold">O((V + E) log V)</code>.
+                Greedy shortest path for non-negative weights using a min-heap (<code className="font-mono">std::priority_queue</code>) in <code className="font-mono font-bold">O((V + E) log V)</code>.
+              </p>
+            </div>
+
+            <div
+              className="p-4 rounded-xl border text-xs"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+              }}
+            >
+              <div className="font-semibold text-sm mb-1 text-[var(--text-primary)]">
+                Floyd–Warshall
+              </div>
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                All-pairs dynamic programming matrix in <code className="font-mono font-bold">O(V³)</code>. Supports negative edge weights and detects negative-weight cycles.
               </p>
             </div>
           </div>
@@ -122,7 +152,7 @@ export const AboutPage: React.FC<AboutPageProps> = () => {
             <br />
             &nbsp;&nbsp;→ Emscripten WebAssembly Bridge
             <br />
-            &nbsp;&nbsp;→ C++17 Algorithm Engine (bfs.cpp & dijkstra.cpp)
+            &nbsp;&nbsp;→ C++17 Algorithm Engine (bfs.cpp, dfs.cpp, dijkstra.cpp &amp; floyd_warshall.cpp)
             <br />
             &nbsp;&nbsp;→ Deterministic Step Snapshots (std::vector&lt;StepSnapshot&gt;)
             <br />
@@ -144,24 +174,20 @@ export const AboutPage: React.FC<AboutPageProps> = () => {
             }}
           >
             <ul className="list-disc pl-5 text-xs sm:text-sm space-y-2 text-[var(--text-secondary)]">
-              <li>Canonical C++17 implementations of Breadth-First Search and Dijkstra’s Algorithm.</li>
-              <li>Bidirectional WebAssembly bridge with batch snapshot memory serialization.</li>
-              <li>Interactive graph canvas with custom node placement, weighted edges, and topology presets.</li>
-              <li>Coordinated transport playback controls with scrub slider and speed multiplier.</li>
-              <li>Educational inspector with synchronized pseudocode, state explanation, and data structures.</li>
-              <li>Side-by-side benchmark comparison analyzing hop count versus cumulative path weight.</li>
+              <li>Canonical C++17 implementations of BFS, DFS, Dijkstra, and Floyd–Warshall.</li>
+              <li>Directed and undirected graph modes with algorithm-aware weight validation.</li>
+              <li>Six curated pedagogical presets plus JSON graph import, export, and LocalStorage persistence.</li>
+              <li>Coordinated transport playback controls with scrub slider, speed multiplier, and keyboard navigation.</li>
+              <li>Educational inspector with synchronized pseudocode, state explanation, queue/stack/heap, and V × V distance matrix.</li>
+              <li>Compatible side-by-side comparison modes (BFS vs DFS, BFS vs Dijkstra, Dijkstra vs Floyd–Warshall).</li>
             </ul>
           </div>
-
-          <p className="text-xs text-[var(--text-muted)] italic">
-            This release intentionally focuses on BFS and Dijkstra as the completed Phase 1 milestone.
-          </p>
         </section>
 
         {/* Footer CTA */}
         <footer className="pt-6 border-t flex items-center justify-between" style={{ borderColor: 'var(--border)' }}>
           <span className="text-xs font-mono text-[var(--text-muted)]">
-            PathScope v0.5.0
+            PathScope v1.0.0
           </span>
           <Link to="/visualizer">
             <Button
