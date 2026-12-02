@@ -49,12 +49,12 @@ export function SegmentedSelector<T extends string>({
             }}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold tracking-tight">
+              <span className="text-[13px] font-semibold tracking-tight leading-snug">
                 {opt.label}
               </span>
               {opt.badge && (
                 <span
-                  className="text-[11px] font-mono px-2 py-0.5 rounded font-medium border"
+                  className="text-[11px] font-mono px-1.5 py-0.5 rounded font-medium border whitespace-nowrap shrink-0"
                   style={{
                     backgroundColor: isSelected ? 'var(--primary-subtle)' : 'var(--background)',
                     borderColor: isSelected ? 'var(--primary-action)' : 'var(--border)',

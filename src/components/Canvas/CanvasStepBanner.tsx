@@ -22,7 +22,7 @@ export const CanvasStepBanner: React.FC<CanvasStepBannerProps> = ({
   onNext,
   onPrev,
 }) => {
-  const [isMinimized, setIsMinimized] = useState<boolean>(false);
+  const [isMinimized, setIsMinimized] = useState<boolean>(true);
 
   if (!snapshot || totalSteps === 0) return null;
 
@@ -108,24 +108,24 @@ export const CanvasStepBanner: React.FC<CanvasStepBannerProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className="absolute top-4 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-xl transition-all duration-200 select-none shadow-md rounded-xl border backdrop-blur-md"
+      className="w-full shrink-0 border-b z-10 select-none transition-colors duration-150"
       style={{
-        backgroundColor: 'var(--surface-elevated)',
-        borderColor: 'var(--border-strong)',
+        backgroundColor: 'var(--surface)',
+        borderColor: 'var(--border)',
         color: 'var(--text-primary)',
       }}
     >
-      {/* Top Header Bar */}
-      <div className="flex items-center justify-between px-3.5 py-2 border-b text-xs" style={{ borderColor: 'var(--border)' }}>
-        <div className="flex items-center gap-2">
+      {/* Slim Docked 1-Line Header Bar */}
+      <div className="flex items-center justify-between gap-3 px-4 py-1.5 text-xs">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           {/* Step Counter */}
-          <span className="font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+          <span className="font-mono text-[11px] font-semibold text-[var(--text-muted)] whitespace-nowrap shrink-0">
             Step {currentStepIndex + 1}/{totalSteps}
           </span>
 
           {/* Operation Badge */}
           <span
-            className="px-2 py-0.5 rounded font-mono text-[10.5px] font-bold border tracking-wide uppercase"
+            className="px-2 py-0.5 rounded font-mono text-[10.5px] font-bold border tracking-wide uppercase whitespace-nowrap shrink-0"
             style={{
               backgroundColor: badgeBg,
               borderColor: badgeBorder,
@@ -138,7 +138,7 @@ export const CanvasStepBanner: React.FC<CanvasStepBannerProps> = ({
           {/* Active Vertex Indicator */}
           {activeVertexLabel && (
             <span
-              className="px-1.5 py-0.5 rounded text-[11px] font-medium border hidden sm:inline-flex items-center gap-1"
+              className="px-1.5 py-0.5 rounded text-[11px] font-medium border hidden sm:inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               style={{
                 backgroundColor: 'var(--background)',
                 borderColor: 'var(--border)',
@@ -147,6 +147,16 @@ export const CanvasStepBanner: React.FC<CanvasStepBannerProps> = ({
             >
               <span>Vertex:</span>
               <strong className="text-[var(--text-primary)]">{activeVertexLabel}</strong>
+            </span>
+          )}
+
+          {isMinimized && (
+            <span
+              className="hidden md:inline truncate text-[11.5px] ml-1"
+              style={{ color: 'var(--text-secondary)' }}
+              title={snapshot.explanation}
+            >
+              {snapshot.explanation}
             </span>
           )}
         </div>

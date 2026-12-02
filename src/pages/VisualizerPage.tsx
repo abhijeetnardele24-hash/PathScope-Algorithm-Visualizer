@@ -417,38 +417,12 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
         </div>
 
         {/* Center Graph Canvas */}
-        <main className="flex-1 min-w-0 min-h-0 h-full relative overflow-hidden">
-          {/* Quick toggle for desktop left sidebar */}
-          <div className="hidden lg:block absolute top-4 left-4 z-20">
-            {!desktopSidebarOpen && (
-              <IconButton
-                icon={<ChevronRight className="w-4 h-4" />}
-                label="Expand Graph Controls"
-                onClick={() => setDesktopSidebarOpen(true)}
-                variant="surface"
-                size="sm"
-              />
-            )}
-          </div>
-
-          {/* Quick toggle for desktop right inspector */}
-          <div className="hidden lg:block absolute top-4 right-4 z-20">
-            {!desktopInspectorOpen && (
-              <IconButton
-                icon={<ChevronLeft className="w-4 h-4" />}
-                label="Expand Step Inspector"
-                onClick={() => setDesktopInspectorOpen(true)}
-                variant="surface"
-                size="sm"
-              />
-            )}
-          </div>
-
+        <main className="flex-1 min-w-0 min-h-0 h-full relative overflow-hidden flex flex-col">
           {isLoadingWasm ? (
             <div
-              className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded border text-xs font-mono font-medium shadow-sm"
+              className="w-full shrink-0 border-b flex items-center justify-center gap-2 px-4 py-1.5 text-xs font-mono font-medium"
               style={{
-                backgroundColor: 'var(--surface-elevated)',
+                backgroundColor: 'var(--surface)',
                 borderColor: 'var(--border)',
                 color: 'var(--text-secondary)',
               }}
@@ -467,23 +441,51 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
             />
           )}
 
-          <GraphCanvas
-            nodes={nodes}
-            edges={edges}
-            setNodes={setNodes}
-            setEdges={setEdges}
-            sourceId={sourceId}
-            targetId={targetId}
-            setSourceId={setSourceId}
-            setTargetId={setTargetId}
-            currentSnapshot={currentSnapshot}
-            isDirected={isDirected}
-            selectedNodeId={selectedNodeId}
-            setSelectedNodeId={setSelectedNodeId}
-            theme={theme}
-            desktopSidebarOpen={desktopSidebarOpen}
-            desktopInspectorOpen={desktopInspectorOpen}
-          />
+          <div className="flex-1 min-h-0 relative">
+            {/* Quick toggle for desktop left sidebar */}
+            <div className="hidden lg:block absolute top-4 left-4 z-20">
+              {!desktopSidebarOpen && (
+                <IconButton
+                  icon={<ChevronRight className="w-4 h-4" />}
+                  label="Expand Graph Controls"
+                  onClick={() => setDesktopSidebarOpen(true)}
+                  variant="surface"
+                  size="sm"
+                />
+              )}
+            </div>
+
+            {/* Quick toggle for desktop right inspector */}
+            <div className="hidden lg:block absolute top-4 right-4 z-20">
+              {!desktopInspectorOpen && (
+                <IconButton
+                  icon={<ChevronLeft className="w-4 h-4" />}
+                  label="Expand Step Inspector"
+                  onClick={() => setDesktopInspectorOpen(true)}
+                  variant="surface"
+                  size="sm"
+                />
+              )}
+            </div>
+
+            <GraphCanvas
+              nodes={nodes}
+              edges={edges}
+              setNodes={setNodes}
+              setEdges={setEdges}
+              sourceId={sourceId}
+              targetId={targetId}
+              setSourceId={setSourceId}
+              setTargetId={setTargetId}
+              currentSnapshot={currentSnapshot}
+              isDirected={isDirected}
+              selectedNodeId={selectedNodeId}
+              setSelectedNodeId={setSelectedNodeId}
+              theme={theme}
+              desktopSidebarOpen={desktopSidebarOpen}
+              desktopInspectorOpen={desktopInspectorOpen}
+            />
+          </div>
         </main>
 
         {/* Right Inspector (Desktop: resizable & expandable, Mobile: drawer) */}

@@ -70,7 +70,7 @@ export function TabList<T extends string>({
             }}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={`
-              relative min-h-[40px] px-1.5 py-2 text-xs font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer text-center
+              relative min-h-[40px] px-1 py-2 text-[11.5px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer text-center min-w-0
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]
               ${isActive ? 'font-semibold' : 'hover:text-[var(--text-primary)]'}
             `}

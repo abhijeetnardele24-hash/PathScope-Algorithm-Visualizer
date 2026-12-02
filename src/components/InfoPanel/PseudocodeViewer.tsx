@@ -11,7 +11,7 @@ export const PseudocodeViewer: React.FC<PseudocodeViewerProps> = ({
   metadata,
   activeLine,
 }) => {
-  const [wrapLines, setWrapLines] = useState(false);
+  const [wrapLines, setWrapLines] = useState(true);
 
   return (
     <div className="space-y-3">
