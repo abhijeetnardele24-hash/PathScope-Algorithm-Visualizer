@@ -58,11 +58,27 @@ export function parseGraphFromJson(
     return { ok: false, error: 'Invalid JSON syntax. Please select a valid PathScope graph JSON file.' };
   }
 
-  if (!parsed || typeof parsed !== 'object') {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { ok: false, error: 'Graph JSON must be an object.' };
   }
 
   const obj = parsed as Record<string, unknown>;
+
+  if (obj.version !== undefined && obj.version !== 1) {
+    return { ok: false, error: `Unsupported graph schema version "${String(obj.version)}". Expected version 1.` };
+  }
+
+  if (obj.isDirected !== undefined && typeof obj.isDirected !== 'boolean') {
+    return { ok: false, error: 'Field "isDirected" must be a boolean when provided.' };
+  }
+  const isDirected = Boolean(obj.isDirected);
+
+  if (obj.algorithm !== undefined) {
+    if (typeof obj.algorithm !== 'string' || !VALID_ALGORITHMS.includes(obj.algorithm as AlgorithmType)) {
+      return { ok: false, error: `Unsupported algorithm "${String(obj.algorithm)}" in graph JSON.` };
+    }
+  }
+
   if (!Array.isArray(obj.nodes) || !Array.isArray(obj.edges)) {
     return { ok: false, error: 'Graph JSON must include "nodes" and "edges" arrays.' };
   }
@@ -85,8 +101,8 @@ export function parseGraphFromJson(
     nodeIds.add(rawNode.id);
 
     const posObj = rawNode.position as Record<string, unknown> | undefined;
-    const x = typeof posObj?.x === 'number' && Number.isFinite(posObj.x) ? posObj.x : 120 + (i * 90) % 450;
-    const y = typeof posObj?.y === 'number' && Number.isFinite(posObj.y) ? posObj.y : 120 + (i * 70) % 240;
+    const x = typeof posObj?.x === 'number' && Number.isFinite(posObj.x) ? posObj.x : 120 + ((i * 90) % 450);
+    const y = typeof posObj?.y === 'number' && Number.isFinite(posObj.y) ? posObj.y : 120 + ((i * 70) % 240);
 
     const dataObj = rawNode.data as Record<string, unknown> | undefined;
     const label = typeof dataObj?.label === 'string' && dataObj.label.trim() ? dataObj.label : rawNode.id;
@@ -104,7 +120,10 @@ export function parseGraphFromJson(
     });
   }
 
+  const edgeIds = new Set<string>();
+  const edgePairs = new Set<string>();
   const edges: Edge<GraphEdgeData>[] = [];
+
   for (let i = 0; i < obj.edges.length; i++) {
     const rawEdge = obj.edges[i] as Record<string, unknown>;
     if (
@@ -117,6 +136,20 @@ export function parseGraphFromJson(
     if (!nodeIds.has(rawEdge.source) || !nodeIds.has(rawEdge.target)) {
       return { ok: false, error: `Edge at index ${i} references an unknown vertex.` };
     }
+    if (rawEdge.source === rawEdge.target) {
+      return { ok: false, error: `Self-loop detected on vertex "${rawEdge.source}". Self-loops are not permitted.` };
+    }
+
+    const pairKey = isDirected
+      ? `${rawEdge.source}->${rawEdge.target}`
+      : [rawEdge.source, rawEdge.target].sort().join('<->');
+    if (edgePairs.has(pairKey)) {
+      return {
+        ok: false,
+        error: `Duplicate/parallel edge between "${rawEdge.source}" and "${rawEdge.target}" is not permitted.`,
+      };
+    }
+    edgePairs.add(pairKey);
 
     const dataObj = rawEdge.data as Record<string, unknown> | undefined;
     const rawWeight = dataObj?.weight ?? rawEdge.weight ?? 1;
@@ -129,6 +162,10 @@ export function parseGraphFromJson(
       typeof rawEdge.id === 'string' && rawEdge.id.trim()
         ? rawEdge.id
         : `e-${rawEdge.source}-${rawEdge.target}-${i}`;
+    if (edgeIds.has(edgeId)) {
+      return { ok: false, error: `Duplicate edge ID "${edgeId}" found in JSON.` };
+    }
+    edgeIds.add(edgeId);
 
     edges.push({
       id: edgeId,
@@ -142,17 +179,16 @@ export function parseGraphFromJson(
     });
   }
 
-  const isDirected = Boolean(obj.isDirected);
-  const rawSource = typeof obj.sourceId === 'string' && nodeIds.has(obj.sourceId) ? obj.sourceId : nodes[0].id;
-  const rawTarget =
-    typeof obj.targetId === 'string' && nodeIds.has(obj.targetId)
-      ? obj.targetId
-      : nodes[nodes.length - 1].id;
+  if (obj.sourceId !== undefined && (typeof obj.sourceId !== 'string' || !nodeIds.has(obj.sourceId))) {
+    return { ok: false, error: `Source vertex "${String(obj.sourceId)}" does not exist in imported vertices.` };
+  }
+  if (obj.targetId !== undefined && (typeof obj.targetId !== 'string' || !nodeIds.has(obj.targetId))) {
+    return { ok: false, error: `Target vertex "${String(obj.targetId)}" does not exist in imported vertices.` };
+  }
 
-  const algorithm =
-    typeof obj.algorithm === 'string' && VALID_ALGORITHMS.includes(obj.algorithm as AlgorithmType)
-      ? (obj.algorithm as AlgorithmType)
-      : undefined;
+  const rawSource = typeof obj.sourceId === 'string' ? obj.sourceId : nodes[0].id;
+  const rawTarget = typeof obj.targetId === 'string' ? obj.targetId : nodes[nodes.length - 1].id;
+  const algorithm = typeof obj.algorithm === 'string' ? (obj.algorithm as AlgorithmType) : undefined;
 
   return {
     ok: true,

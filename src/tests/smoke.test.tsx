@@ -33,7 +33,7 @@ beforeEach(() => {
   };
 });
 
-describe('Focused Browser Smoke Tests (Phase 1)', () => {
+describe('Focused Browser Smoke Tests', () => {
   /* -------------------------------------------------------------
    * 1. Home Page Navigation & Content
    * ------------------------------------------------------------- */

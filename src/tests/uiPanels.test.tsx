@@ -7,6 +7,9 @@ import { GraphTools } from '../components/Sidebar/GraphTools';
 import { DataStructureViewer } from '../components/InfoPanel/DataStructureViewer';
 import { ComparisonPage } from '../pages/ComparisonPage';
 import { TopNav } from '../components/Navigation/TopNav';
+import { ResultSummary } from '../components/InfoPanel/ResultSummary';
+import { ALGORITHMS_METADATA } from '../data/algorithmsInfo';
+import { PRESET_GRAPHS } from '../data/presetGraphs';
 import type { StepSnapshot } from '../types/graph';
 
 describe('4-Algorithm UI Panels, Directed Mode & Comparison Compatibility', () => {
@@ -166,5 +169,42 @@ describe('4-Algorithm UI Panels, Directed Mode & Comparison Compatibility', () =
     const menuBtn = screen.getByRole('button', { name: /Open Menu/i });
     fireEvent.click(menuBtn);
     expect(menuBtn.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('exposes exactly four algorithms and six presets', () => {
+    expect(Object.keys(ALGORITHMS_METADATA).sort()).toEqual([
+      'bfs',
+      'dfs',
+      'dijkstra',
+      'floyd-warshall',
+    ]);
+    expect(PRESET_GRAPHS.length).toBe(6);
+  });
+
+  it('renders negative-cycle error state in ResultSummary', () => {
+    const negCycleSnap: StepSnapshot = {
+      stepNumber: 5,
+      codeLine: 10,
+      operation: 'negative-cycle',
+      explanation: 'Negative-weight cycle detected on vertex A.',
+      currentNode: 'node-A',
+      activeVertex: 'node-A',
+      inspectedEdgeId: null,
+      currentEdge: null,
+      visitedNodes: [],
+      visitedEdges: [],
+      frontierNodes: [],
+      pathNodes: [],
+      pathEdges: [],
+      distances: {},
+      predecessors: {},
+      traversalOrder: [],
+      dataStructure: { type: 'matrix', items: [] },
+      status: 'negative-cycle',
+      negativeCycleDetected: true,
+    };
+
+    render(<ResultSummary snapshot={negCycleSnap} algorithm="floyd-warshall" />);
+    expect(screen.getByText('Negative-Weight Cycle Detected')).toBeDefined();
   });
 });

@@ -50,6 +50,54 @@ describe('Graph JSON Import/Export & LocalStorage Persistence', () => {
         })
       ).ok
     ).toBe(false);
+    // Unsupported version
+    expect(
+      parseGraphFromJson(
+        JSON.stringify({ version: 99, nodes: [{ id: 'A' }], edges: [] })
+      ).ok
+    ).toBe(false);
+    // Self-loop
+    expect(
+      parseGraphFromJson(
+        JSON.stringify({ nodes: [{ id: 'A' }], edges: [{ id: 'e1', source: 'A', target: 'A', weight: 1 }] })
+      ).ok
+    ).toBe(false);
+    // Duplicate edge ID
+    expect(
+      parseGraphFromJson(
+        JSON.stringify({
+          nodes: [{ id: 'A' }, { id: 'B' }, { id: 'C' }],
+          edges: [
+            { id: 'dup', source: 'A', target: 'B', weight: 1 },
+            { id: 'dup', source: 'B', target: 'C', weight: 1 },
+          ],
+        })
+      ).ok
+    ).toBe(false);
+    // Parallel undirected edge
+    expect(
+      parseGraphFromJson(
+        JSON.stringify({
+          isDirected: false,
+          nodes: [{ id: 'A' }, { id: 'B' }],
+          edges: [
+            { id: 'e1', source: 'A', target: 'B', weight: 1 },
+            { id: 'e2', source: 'B', target: 'A', weight: 2 },
+          ],
+        })
+      ).ok
+    ).toBe(false);
+    // Invalid algorithm
+    expect(
+      parseGraphFromJson(
+        JSON.stringify({ version: 1, algorithm: 'bellman-ford', nodes: [{ id: 'A' }], edges: [] })
+      ).ok
+    ).toBe(false);
+  });
+
+  it('falls back to null when localStorage contains malformed JSON', () => {
+    window.localStorage.setItem(GRAPH_STORAGE_KEY, '{corrupted');
+    expect(loadRecentGraph()).toBeNull();
   });
 
   it('saves and restores the most recent graph from localStorage', () => {

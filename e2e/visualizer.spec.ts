@@ -317,4 +317,63 @@ test.describe('PathScope Algorithm Visualizer - Complete 4-Algorithm E2E Suite',
     await modeSelect.selectOption('dijkstra-vs-floyd-warshall');
     await expect(page.getByText(/Dijkstra solves single-source/i)).toBeVisible();
   });
+
+  test('14. Toggle Directed/Undirected mode, export/import JSON, detect negative cycle, and persist in LocalStorage', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+
+    // Toggle Directed mode
+    const directedBtn = page.getByRole('button', { name: /^Directed$/i });
+    await directedBtn.click();
+    await expect(directedBtn).toHaveAttribute('aria-pressed', 'true');
+
+    // Trigger Export JSON download
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Export JSON/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('pathscope-graph.json');
+
+    // Import a negative-cycle directed graph via file input and verify Floyd-Warshall detects it
+    await page.getByRole('button', { name: /Floyd–Warshall/i }).click();
+    const negCycleJson = JSON.stringify({
+      version: 1,
+      isDirected: true,
+      sourceId: 'A',
+      targetId: 'C',
+      algorithm: 'floyd-warshall',
+      nodes: [
+        { id: 'A', position: { x: 100, y: 150 }, data: { label: 'A' } },
+        { id: 'B', position: { x: 250, y: 80 }, data: { label: 'B' } },
+        { id: 'C', position: { x: 250, y: 220 }, data: { label: 'C' } },
+      ],
+      edges: [
+        { id: 'e1', source: 'A', target: 'B', data: { weight: 1 } },
+        { id: 'e2', source: 'B', target: 'C', data: { weight: -3 } },
+        { id: 'e3', source: 'C', target: 'A', data: { weight: 1 } },
+      ],
+    });
+
+    await page.locator('input[aria-label="Import graph JSON file"]').setInputFiles({
+      name: 'neg-cycle.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(negCycleJson),
+    });
+
+    // Wait for imported graph to render before jumping to final step
+    await expect(page.getByRole('button', { name: /Edge weight -3/i })).toBeVisible();
+    await page.keyboard.press('End');
+    await page.locator('#tab-result').click();
+    await expect(page.locator('#panel-result').getByText('Negative-Weight Cycle Detected', { exact: true })).toBeVisible();
+
+    // Reload page and confirm LocalStorage restored Floyd-Warshall and Directed mode
+    await page.reload();
+    await expect(page.getByRole('button', { name: /^Directed$/i })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: /Floyd–Warshall/i })).toHaveAttribute('aria-pressed', 'true');
+
+    expect(consoleErrors).toEqual([]);
+  });
 });

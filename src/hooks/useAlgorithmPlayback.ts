@@ -81,6 +81,7 @@ export function useAlgorithmPlayback({
     }
 
     const runWasm = async () => {
+      pause();
       setIsLoadingWasm(true);
       setErrorMessage(null);
 

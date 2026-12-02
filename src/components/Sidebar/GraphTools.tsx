@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import type { Node, Edge } from '@xyflow/react';
-import type { GraphNodeData, GraphEdgeData } from '../../types/graph';
+import type { AlgorithmType, GraphNodeData, GraphEdgeData } from '../../types/graph';
 import { PRESET_GRAPHS } from '../../data/presetGraphs';
 import { serializeGraphToJson, parseGraphFromJson } from '../../utils/graphPersistence';
 import { Plus, Trash2, ArrowRight, ArrowLeftRight, Download, Upload } from 'lucide-react';
@@ -8,6 +8,8 @@ import { Button } from '../UI/Button';
 import { SelectField } from '../UI/SelectField';
 
 interface GraphToolsProps {
+  algorithm?: AlgorithmType;
+  setAlgorithm?: (algo: AlgorithmType) => void;
   nodes: Node<GraphNodeData>[];
   edges?: Edge<GraphEdgeData>[];
   setNodes: React.Dispatch<React.SetStateAction<Node<GraphNodeData>[]>>;
@@ -22,6 +24,8 @@ interface GraphToolsProps {
 }
 
 export const GraphTools: React.FC<GraphToolsProps> = ({
+  algorithm = 'dijkstra',
+  setAlgorithm,
   nodes,
   edges = [],
   setNodes,
@@ -102,6 +106,7 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
       sourceId,
       targetId,
       isDirected,
+      algorithm,
     });
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -131,6 +136,9 @@ export const GraphTools: React.FC<GraphToolsProps> = ({
       setSourceId(result.data.sourceId);
       setTargetId(result.data.targetId);
       setIsDirected(result.data.isDirected);
+      if (result.data.algorithm && setAlgorithm) {
+        setAlgorithm(result.data.algorithm);
+      }
       onResetVisualization();
     } catch {
       setImportError('Failed to read the selected JSON file.');

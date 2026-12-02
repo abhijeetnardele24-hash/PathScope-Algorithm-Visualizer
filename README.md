@@ -123,6 +123,8 @@ npm run dev
 
 ## Build & Test Commands
 
+Verified suite counts: **40 native C++ tests**, **50 Vitest tests**, **14 Playwright E2E tests**, **0 lint errors/warnings**.
+
 ```bash
 # 1. Run native C++17 unit tests
 npm run test:cpp

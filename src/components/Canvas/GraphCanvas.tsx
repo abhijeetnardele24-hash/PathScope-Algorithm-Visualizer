@@ -64,11 +64,17 @@ const AutoFitHandler: React.FC<{
       hasUserMovedRef.current = false;
     }
 
-    if (!hasUserMovedRef.current) {
+    if (!hasUserMovedRef.current && nodeCount > 0) {
+      let rafId = 0;
       const timer = setTimeout(() => {
-        fitView({ padding: 0.3, duration: 200 });
-      }, 50);
-      return () => clearTimeout(timer);
+        rafId = requestAnimationFrame(() => {
+          fitView({ padding: 0.3, duration: 0 });
+        });
+      }, 220);
+      return () => {
+        clearTimeout(timer);
+        if (rafId) cancelAnimationFrame(rafId);
+      };
     }
   }, [nodeCount, desktopSidebarOpen, desktopInspectorOpen, fitView]);
 
@@ -92,6 +98,29 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
   desktopInspectorOpen,
 }) => {
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [hasContainerSize, setHasContainerSize] = useState<boolean>(false);
+
+  // Ensure ReactFlow only mounts once its container has non-zero dimensions (prevents React Flow #004)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      setHasContainerSize(rect.width > 0 && rect.height > 0);
+    };
+
+    updateSize();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => {
+        requestAnimationFrame(updateSize);
+      });
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+  }, []);
 
   // Auto-clear validation toast after 4 seconds
   useEffect(() => {
@@ -265,9 +294,13 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
 
   return (
     <div
-      className="relative w-full h-full overflow-hidden select-none"
+      ref={containerRef}
+      className="relative w-full h-full min-w-0 min-h-0 overflow-hidden select-none"
       style={{
         backgroundColor: 'var(--background)',
+        width: '100%',
+        height: '100%',
+        minHeight: '280px',
       }}
     >
       <CanvasLegend />
@@ -347,43 +380,45 @@ export const GraphCanvas: React.FC<GraphCanvasProps> = ({
         </div>
       )}
 
-      <ReactFlow
-        nodes={displayNodes}
-        edges={displayEdges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        onNodeClick={(_, node) => setSelectedNodeId(node.id)}
-        onPaneClick={() => setSelectedNodeId(null)}
-        fitView
-        fitViewOptions={{ padding: 0.3 }}
-        minZoom={0.3}
-        maxZoom={2.0}
-        className="w-full h-full pb-2"
-      >
-        <AutoFitHandler
-          nodeCount={nodes.length}
-          desktopSidebarOpen={desktopSidebarOpen}
-          desktopInspectorOpen={desktopInspectorOpen}
-        />
-        <Background
-          variant={BackgroundVariant.Dots}
-          gap={24}
-          size={1.5}
-          color="var(--canvas-grid)"
-        />
-        <Controls
-          showInteractive={false}
-          className="!border !shadow-sm !rounded-md"
-          style={{
-            backgroundColor: 'var(--surface-elevated)',
-            borderColor: 'var(--border)',
-            color: 'var(--text-secondary)',
-          }}
-        />
-      </ReactFlow>
+      {hasContainerSize && (
+        <ReactFlow
+          nodes={displayNodes}
+          edges={displayEdges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={onConnect}
+          onNodeClick={(_, node) => setSelectedNodeId(node.id)}
+          onPaneClick={() => setSelectedNodeId(null)}
+          fitView
+          fitViewOptions={{ padding: 0.3 }}
+          minZoom={0.3}
+          maxZoom={2.0}
+          className="w-full h-full pb-2"
+        >
+          <AutoFitHandler
+            nodeCount={nodes.length}
+            desktopSidebarOpen={desktopSidebarOpen}
+            desktopInspectorOpen={desktopInspectorOpen}
+          />
+          <Background
+            variant={BackgroundVariant.Dots}
+            gap={24}
+            size={1.5}
+            color="var(--canvas-grid)"
+          />
+          <Controls
+            showInteractive={false}
+            className="!border !shadow-sm !rounded-md"
+            style={{
+              backgroundColor: 'var(--surface-elevated)',
+              borderColor: 'var(--border)',
+              color: 'var(--text-secondary)',
+            }}
+          />
+        </ReactFlow>
+      )}
     </div>
   );
 };

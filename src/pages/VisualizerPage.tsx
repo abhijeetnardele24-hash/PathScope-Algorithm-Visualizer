@@ -60,6 +60,17 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
   const setIsDirected = setIsDirectedProp ?? setLocalIsDirected;
 
   // Desktop side panels state
+  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(true);
   const [desktopInspectorOpen, setDesktopInspectorOpen] = useState<boolean>(true);
   const [inspectorWidth, setInspectorWidth] = useState<number>(420);
@@ -352,7 +363,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
       </div>
 
       {/* Main Workbench: Left Rail + Center Canvas + Right Inspector */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className="flex-1 flex min-h-0 min-w-0 overflow-hidden relative">
         {/* Backdrop for mobile drawer */}
         {(mobileConfigOpen || mobileInspectorOpen) && (
           <div
@@ -406,7 +417,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
         </div>
 
         {/* Center Graph Canvas */}
-        <main className="flex-1 h-full relative overflow-hidden">
+        <main className="flex-1 min-w-0 min-h-0 h-full relative overflow-hidden">
           {/* Quick toggle for desktop left sidebar */}
           <div className="hidden lg:block absolute top-4 left-4 z-20">
             {!desktopSidebarOpen && (
@@ -489,7 +500,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
           style={{
             backgroundColor: 'var(--surface)',
             borderLeft: desktopInspectorOpen ? '1px solid var(--border)' : 'none',
-            width: typeof window !== 'undefined' && window.innerWidth >= 1024
+            width: isDesktop
               ? (desktopInspectorOpen ? (isInspectorExpanded ? 580 : inspectorWidth) : 0)
               : undefined,
           }}

@@ -190,13 +190,21 @@ export const DataStructureViewer: React.FC<DataStructureViewerProps> = ({
                       return (
                         <td
                           key={`cell-${rowId}-${colId}`}
+                          aria-label={
+                            isActiveCell && distanceUpdated
+                              ? `Updated cell ${cleanLabel(rowId)} to ${cleanLabel(colId)}: ${formatDistanceValue(val)}`
+                              : undefined
+                          }
                           className={`px-2 py-1.5 ${cellWeight} transition-colors`}
                           style={{
                             backgroundColor: cellBg,
                             color: cellColor,
                           }}
                         >
-                          {formatDistanceValue(val)}
+                          <span>{formatDistanceValue(val)}</span>
+                          {isActiveCell && distanceUpdated && (
+                            <span className="ml-0.5 text-[10px]" aria-hidden="true">✓</span>
+                          )}
                         </td>
                       );
                     })}

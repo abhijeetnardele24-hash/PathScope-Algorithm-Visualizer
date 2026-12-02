@@ -442,9 +442,9 @@ export const ComparisonPage: React.FC<ComparisonPageProps> = () => {
               </div>
             </div>
 
-            {/* Processed states */}
+            {/* Processed states (Observed) */}
             <div className="grid grid-cols-12 p-4 items-center">
-              <div className="col-span-3 font-medium text-[var(--text-secondary)]">Processed states</div>
+              <div className="col-span-3 font-medium text-[var(--text-secondary)]">Observed states</div>
               <div className="col-span-4 font-mono">
                 {resultA.stepsCount} snapshots ({resultA.visitedCount} vertices)
               </div>
@@ -453,16 +453,16 @@ export const ComparisonPage: React.FC<ComparisonPageProps> = () => {
               </div>
             </div>
 
-            {/* Time complexity */}
+            {/* Theoretical Time complexity */}
             <div className="grid grid-cols-12 p-4 items-center">
-              <div className="col-span-3 font-medium text-[var(--text-secondary)]">Time complexity</div>
+              <div className="col-span-3 font-medium text-[var(--text-secondary)]">Theoretical time</div>
               <div className="col-span-4 font-mono">{resultA.timeComplexity}</div>
               <div className="col-span-5 font-mono">{resultB.timeComplexity}</div>
             </div>
 
-            {/* Space complexity */}
+            {/* Theoretical Space complexity */}
             <div className="grid grid-cols-12 p-4 items-center">
-              <div className="col-span-3 font-medium text-[var(--text-secondary)]">Space complexity</div>
+              <div className="col-span-3 font-medium text-[var(--text-secondary)]">Theoretical space</div>
               <div className="col-span-4 font-mono">{resultA.spaceComplexity}</div>
               <div className="col-span-5 font-mono">{resultB.spaceComplexity}</div>
             </div>

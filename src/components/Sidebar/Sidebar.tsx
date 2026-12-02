@@ -70,6 +70,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 3. Graph Configuration */}
       <section>
         <GraphTools
+          algorithm={algorithm}
+          setAlgorithm={setAlgorithm}
           nodes={nodes}
           edges={edges}
           setNodes={setNodes}

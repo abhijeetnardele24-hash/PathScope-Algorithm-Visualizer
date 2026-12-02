@@ -102,8 +102,8 @@ export function formatGraphPayload(
 }
 
 /**
- * Executes BFS or Dijkstra entirely within the C++ WebAssembly module.
- * No algorithm logic, priority queue, or graph traversal is performed in TypeScript.
+ * Executes BFS, DFS, Dijkstra, or Floyd–Warshall entirely within the C++ WebAssembly module.
+ * No algorithm logic, data structure operations, or graph traversal is performed in TypeScript.
  */
 export async function executeAlgorithmWasm(
   algorithm: AlgorithmType,

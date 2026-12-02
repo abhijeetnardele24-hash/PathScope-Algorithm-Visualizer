@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import type { Node, Edge } from '@xyflow/react';
 import type { AlgorithmType, GraphNodeData, GraphEdgeData } from './types/graph';
@@ -59,8 +59,13 @@ export const App: React.FC = () => {
   const [algorithm, setAlgorithm] = useState<AlgorithmType>(initialState.algorithm || 'dijkstra');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
-  // Persist most recent graph to localStorage
+  // Persist most recent graph to localStorage (skip initial mount to avoid overwriting restored state)
+  const isInitialMountRef = useRef(true);
   useEffect(() => {
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      return;
+    }
     if (nodes.length > 0) {
       saveRecentGraph({
         version: 1,
