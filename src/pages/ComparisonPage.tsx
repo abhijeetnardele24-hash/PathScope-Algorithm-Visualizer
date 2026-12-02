@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import type { Node, Edge } from '@xyflow/react';
 import { Loader2, Award, ArrowRight } from 'lucide-react';
 import type { AlgorithmType, GraphNodeData, GraphEdgeData, StepSnapshot } from '../types/graph';
@@ -25,7 +26,7 @@ interface ModeConfig {
 const COMPARISON_MODES: Record<ComparisonMode, ModeConfig> = {
   'bfs-vs-dfs': {
     id: 'bfs-vs-dfs',
-    label: 'BFS vs DFS (Traversal Behavior)',
+    label: 'BFS vs DFS (Traversal)',
     algoA: 'bfs',
     algoB: 'dfs',
     insightTitle: 'BFS explores level-by-level. DFS explores depth-first with backtracking.',
@@ -34,7 +35,7 @@ const COMPARISON_MODES: Record<ComparisonMode, ModeConfig> = {
   },
   'bfs-vs-dijkstra': {
     id: 'bfs-vs-dijkstra',
-    label: 'BFS vs Dijkstra (Hops vs Weighted Cost)',
+    label: 'BFS vs Dijkstra (Hops vs Cost)',
     algoA: 'bfs',
     algoB: 'dijkstra',
     insightTitle: 'BFS minimizes the number of edges. Dijkstra minimizes total weight.',
@@ -43,7 +44,7 @@ const COMPARISON_MODES: Record<ComparisonMode, ModeConfig> = {
   },
   'dijkstra-vs-floyd-warshall': {
     id: 'dijkstra-vs-floyd-warshall',
-    label: 'Dijkstra vs Floyd–Warshall (Shortest Path)',
+    label: 'Dijkstra vs Floyd–Warshall',
     algoA: 'dijkstra',
     algoB: 'floyd-warshall',
     insightTitle: 'Dijkstra solves single-source (w ≥ 0). Floyd–Warshall solves all-pairs.',
@@ -51,6 +52,9 @@ const COMPARISON_MODES: Record<ComparisonMode, ModeConfig> = {
       'On compatible non-negative graphs, both find the exact same optimal path cost for the selected pair. Floyd–Warshall also computes all other pairs in O(V³) and handles negative weights.',
   },
 };
+
+const formatHops = (count: number | null) =>
+  count === null ? '—' : `${count} ${count === 1 ? 'hop' : 'hops'}`;
 
 interface BenchmarkResult {
   id: AlgorithmType;
@@ -275,18 +279,6 @@ export const ComparisonPage: React.FC<ComparisonPageProps> = () => {
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span
-              className="text-xs font-mono px-2 py-0.5 rounded border uppercase"
-              style={{
-                backgroundColor: 'var(--surface)',
-                borderColor: 'var(--border)',
-                color: 'var(--text-muted)',
-              }}
-            >
-              Compatible Algorithm Comparison
-            </span>
-          </div>
           <h1
             className="text-2xl sm:text-3xl font-heading font-[750] tracking-[-0.025em] leading-tight"
             style={{ color: 'var(--text-primary)' }}
@@ -340,43 +332,77 @@ export const ComparisonPage: React.FC<ComparisonPageProps> = () => {
 
         {/* Comparison Mode & Graph Controls */}
         <div
-          className="p-5 rounded-xl border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="p-5 rounded-xl border space-y-3"
           style={{
             backgroundColor: 'var(--surface)',
             borderColor: 'var(--border)',
           }}
         >
-          <SelectField
-            id="compare-mode"
-            label="Comparison pair"
-            value={mode}
-            onChange={(e) => handleModeChange(e.target.value as ComparisonMode)}
-            options={modeOptions}
-          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-4">
+              <SelectField
+                id="compare-mode"
+                label="Comparison pair"
+                value={mode}
+                onChange={(e) => handleModeChange(e.target.value as ComparisonMode)}
+                options={modeOptions}
+              />
+            </div>
 
-          <SelectField
-            id="compare-preset"
-            label="Compatible preset"
-            value={currentPreset.id}
-            onChange={(e) => handlePresetChange(e.target.value)}
-            options={presetOptions}
-          />
+            <div className="lg:col-span-4">
+              <SelectField
+                id="compare-preset"
+                label="Compatible preset"
+                value={currentPreset.id}
+                onChange={(e) => handlePresetChange(e.target.value)}
+                options={presetOptions}
+              />
+            </div>
 
-          <SelectField
-            id="compare-source"
-            label="Start vertex"
-            value={sourceId}
-            onChange={(e) => setSourceId(e.target.value)}
-            options={nodeOptions}
-          />
+            <div className="lg:col-span-2">
+              <SelectField
+                id="compare-source"
+                label="Start vertex"
+                value={sourceId}
+                onChange={(e) => setSourceId(e.target.value)}
+                options={nodeOptions}
+              />
+            </div>
 
-          <SelectField
-            id="compare-target"
-            label="Destination vertex"
-            value={targetId}
-            onChange={(e) => setTargetId(e.target.value)}
-            options={nodeOptions}
-          />
+            <div className="lg:col-span-2">
+              <SelectField
+                id="compare-target"
+                label="Destination vertex"
+                value={targetId}
+                onChange={(e) => setTargetId(e.target.value)}
+                options={nodeOptions}
+              />
+            </div>
+          </div>
+
+          <div
+            className="pt-2.5 border-t flex flex-wrap items-center justify-between gap-2 text-xs"
+            style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono font-medium" style={{ color: 'var(--text-secondary)' }}>
+                {currentPreset.isDirected ? 'Directed' : 'Undirected'} · {currentPreset.nodes.length} vertices
+              </span>
+              {mode === 'dijkstra-vs-floyd-warshall' && (
+                <span>
+                  (Negative-weight presets are excluded because Dijkstra requires w ≥ 0.)
+                </span>
+              )}
+            </div>
+            <Link
+              to={`/visualizer?algo=${modeConfig.algoB}`}
+              className="font-medium inline-flex items-center gap-1 hover:underline"
+              style={{ color: 'var(--primary-action)' }}
+            >
+              <span>Open in Visualizer</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
         </div>
 
         {/* Desktop Comparison Table */}
@@ -412,14 +438,26 @@ export const ComparisonPage: React.FC<ComparisonPageProps> = () => {
             <div className="grid grid-cols-12 p-4 items-center">
               <div className="col-span-3 font-medium text-[var(--text-secondary)]">Hop count</div>
               <div className="col-span-4 font-mono text-sm">
-                <span className={`px-2 py-0.5 rounded font-bold ${isAFewerHops ? 'bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]' : ''}`}>
-                  {resultA.hopCount !== null ? `${resultA.hopCount} hops` : '—'}
+                <span
+                  className={
+                    isAFewerHops
+                      ? 'inline-block px-2 py-0.5 rounded font-bold bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]'
+                      : 'inline-block font-semibold'
+                  }
+                >
+                  {formatHops(resultA.hopCount)}
                   {isAFewerHops && ' (Fewer hops)'}
                 </span>
               </div>
               <div className="col-span-5 font-mono text-sm">
-                <span className={`px-2 py-0.5 rounded font-bold ${isBFewerHops ? 'bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]' : ''}`}>
-                  {resultB.hopCount !== null ? `${resultB.hopCount} hops` : '—'}
+                <span
+                  className={
+                    isBFewerHops
+                      ? 'inline-block px-2 py-0.5 rounded font-bold bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]'
+                      : 'inline-block font-semibold'
+                  }
+                >
+                  {formatHops(resultB.hopCount)}
                   {isBFewerHops && ' (Fewer hops)'}
                 </span>
               </div>
@@ -429,13 +467,25 @@ export const ComparisonPage: React.FC<ComparisonPageProps> = () => {
             <div className="grid grid-cols-12 p-4 items-center">
               <div className="col-span-3 font-medium text-[var(--text-secondary)]">Path cost</div>
               <div className="col-span-4 font-mono text-sm">
-                <span className={`px-2 py-0.5 rounded font-bold ${isALowerCost ? 'bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]' : ''}`}>
+                <span
+                  className={
+                    isALowerCost
+                      ? 'inline-block px-2 py-0.5 rounded font-bold bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]'
+                      : 'inline-block font-semibold'
+                  }
+                >
                   {resultA.totalCost !== null ? `${resultA.totalCost}` : '—'}
                   {isALowerCost && ' (Lower cost)'}
                 </span>
               </div>
               <div className="col-span-5 font-mono text-sm">
-                <span className={`px-2 py-0.5 rounded font-bold ${isBLowerCost ? 'bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]' : ''}`}>
+                <span
+                  className={
+                    isBLowerCost
+                      ? 'inline-block px-2 py-0.5 rounded font-bold bg-[var(--primary-subtle)] text-[var(--primary-action)] border border-[var(--primary-action)]'
+                      : 'inline-block font-semibold'
+                  }
+                >
                   {resultB.totalCost !== null ? `${resultB.totalCost}` : '—'}
                   {isBLowerCost && ' (Optimal cost)'}
                 </span>

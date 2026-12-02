@@ -54,6 +54,9 @@ describe('Focused Browser Smoke Tests', () => {
 
     const compareCta = screen.getByRole('link', { name: /Compare Algorithms/i });
     expect(compareCta.getAttribute('href')).toBe('/compare');
+
+    expect(screen.getByRole('region', { name: 'Live Dijkstra algorithm preview' })).toBeDefined();
+    expect(screen.getByText('Initialize distances from source A')).toBeDefined();
   });
 
   /* -------------------------------------------------------------
@@ -315,7 +318,11 @@ describe('Focused Browser Smoke Tests', () => {
    * 10. Comparison Page Dual Execution & Metric Display
    * ------------------------------------------------------------- */
   it('renders Comparison Page and executes side-by-side comparison', async () => {
-    render(<ComparisonPage theme="light" />);
+    render(
+      <MemoryRouter>
+        <ComparisonPage theme="light" />
+      </MemoryRouter>
+    );
 
     expect(screen.getByText('Algorithm Comparison')).toBeDefined();
     expect(screen.getByText(/BFS minimizes the number of edges. Dijkstra minimizes total weight./i)).toBeDefined();
